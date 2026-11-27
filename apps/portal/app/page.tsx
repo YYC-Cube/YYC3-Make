@@ -21,6 +21,10 @@ const {
 interface GenResponse {
   spec?: { projectName: string; industry: string; template: string; pages: string[]; bom: Record<string, string> }
   result?: { outDir: string; filesCopied: number; specPath: string }
+  populate?: { file: string; engine: string }
+  gate?: { verdict: string; checksRun: number; issues: Array<{ level: string; rule: string; message: string }> }
+  exportAllowed?: boolean
+  preview?: { mode: string; devCommand: string }
   error?: string
 }
 
@@ -98,28 +102,57 @@ export default function HomePage() {
           <CardContent className="space-y-2 text-sm">
             <div className="font-mono text-xs opacity-70">产物：{data.result.outDir}</div>
             <Separator />
-            <Tabs defaultValue="bom">
+            <Tabs defaultValue="gate">
               <TabsList>
+                <TabsTrigger value="gate">门禁{data.gate ? ` · ${data.gate.verdict}` : ""}</TabsTrigger>
                 <TabsTrigger value="bom">BOM</TabsTrigger>
-                <TabsTrigger value="pages">页面</TabsTrigger>
+                <TabsTrigger value="preview">预览</TabsTrigger>
                 <TabsTrigger value="stages">管线</TabsTrigger>
               </TabsList>
+              <TabsContent value="gate" className="space-y-2 pt-2">
+                {data.gate && (
+                  <>
+                    <div className="flex items-center gap-2 text-sm">
+                      <Badge variant={data.gate.verdict === "PASS" ? "default" : "destructive"}>{data.gate.verdict}</Badge>
+                      <span className="opacity-50">{data.gate.checksRun} 项检查</span>
+                      <Badge variant={data.exportAllowed ? "secondary" : "outline"}>
+                        {data.exportAllowed ? "导出放行" : "导出阻断"}
+                      </Badge>
+                    </div>
+                    {data.gate.issues.length === 0 ? (
+                      <div className="text-xs opacity-60">零问题（P0/P1/P2 全清）</div>
+                    ) : (
+                      data.gate.issues.map((i) => (
+                        <div key={i.rule} className="text-xs">
+                          <Badge variant="outline">{i.level}</Badge> <span className="font-mono">{i.rule}</span> — {i.message}
+                        </div>
+                      ))
+                    )}
+                    {data.populate && <div className="font-mono text-[10px] opacity-40">填充引擎 {data.populate.engine} → {data.populate.file}</div>}
+                  </>
+                )}
+              </TabsContent>
               <TabsContent value="bom" className="flex flex-wrap gap-1.5 pt-2">
                 {Object.entries(data.spec.bom).map(([k, v]) => (
                   <Badge key={k} variant="outline" className="font-mono text-[10px]">{k}@{v}</Badge>
                 ))}
               </TabsContent>
-              <TabsContent value="pages" className="flex gap-1.5 pt-2">
-                {data.spec.pages.map((p) => <Badge key={p} variant="secondary">{p}</Badge>)}
+              <TabsContent value="preview" className="space-y-1 pt-2 text-xs">
+                {data.preview && (
+                  <>
+                    <div className="opacity-60">模式：{data.preview.mode}（WebContainer → M2）</div>
+                    <code className="block rounded bg-black/40 p-2 font-mono">{data.preview.devCommand}</code>
+                  </>
+                )}
               </TabsContent>
               <TabsContent value="stages" className="pt-2">
                 {PIPELINE_STAGES.map((s) => (
                   <div key={s.key} className="flex items-center gap-2 py-0.5 text-xs">
-                    <Badge variant={["intent", "spec", "scaffold"].includes(s.key) ? "default" : "outline"}>
+                    <Badge variant={["intent", "spec", "scaffold", "populate", "gate"].includes(s.key) ? "default" : "outline"}>
                       {s.id} {s.name}
                     </Badge>
                     <span className="opacity-40">{s.llm ? "LLM" : "确定性"}</span>
-                    <span className="ml-auto opacity-30">{["intent", "spec", "scaffold"].includes(s.key) ? "✅ M1-S1" : "待 Stage2+"}</span>
+                    <span className="ml-auto opacity-30">{["intent", "spec", "scaffold", "populate", "gate"].includes(s.key) ? "✅ M1-S2" : s.key === "preview" ? "lite（元数据）" : "待 M2"}</span>
                   </div>
                 ))}
               </TabsContent>
