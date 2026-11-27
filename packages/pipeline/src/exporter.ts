@@ -80,7 +80,7 @@ const RELEASE_WORKFLOW = [
   "        run: |",
   '          IMAGE="' + "$" + '{REGISTRY}' + "/" + "$" + '{REPO_FULL}"',
   '          TAG="' + "$" + '{SHA}"',
-  '          docker build -t "$IMAGE:${TAG:0:7}" .',
+  '          docker build --platform linux/amd64 -t "$IMAGE:${TAG:0:7}" .',
   '          echo "$IMAGE:${TAG:0:7}" > .image-tag',
   "      - name: Push pinned tag",
   "        run: |",
