@@ -32,6 +32,26 @@ export default function HomePage() {
   const [intent, setIntent] = useState("")
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<GenResponse | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [exportResult, setExportResult] = useState<{ url?: string; error?: string } | null>(null)
+
+  async function exportTo(target: "github" | "local") {
+    if (!data?.spec) return
+    setExporting(true); setExportResult(null)
+    try {
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ project: data.spec.projectName, mode: target }),
+      })
+      const j = await res.json()
+      setExportResult(j.result ? { url: j.result.url } : { error: j.error ?? "导出失败" })
+    } catch (e) {
+      setExportResult({ error: e instanceof Error ? e.message : "网络错误" })
+    } finally {
+      setExporting(false)
+    }
+  }
 
   async function generate() {
     setLoading(true); setData(null)
@@ -107,6 +127,7 @@ export default function HomePage() {
                 <TabsTrigger value="gate">门禁{data.gate ? ` · ${data.gate.verdict}` : ""}</TabsTrigger>
                 <TabsTrigger value="bom">BOM</TabsTrigger>
                 <TabsTrigger value="preview">预览</TabsTrigger>
+                <TabsTrigger value="export">导出</TabsTrigger>
                 <TabsTrigger value="stages">管线</TabsTrigger>
               </TabsList>
               <TabsContent value="gate" className="space-y-2 pt-2">
@@ -143,6 +164,24 @@ export default function HomePage() {
                     <div className="opacity-60">模式：{data.preview.mode}（WebContainer → M2）</div>
                     <code className="block rounded bg-black/40 p-2 font-mono">{data.preview.devCommand}</code>
                   </>
+                )}
+              </TabsContent>
+              <TabsContent value="export" className="space-y-2 pt-2">
+                {data.exportAllowed ? (
+                  <>
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={() => exportTo("github")} disabled={exporting}>
+                        {exporting ? "导出中…" : "导出 GitHub（私有仓）"}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => exportTo("local")} disabled={exporting}>
+                        导出到本地目录
+                      </Button>
+                    </div>
+                    {exportResult?.url && <code className="block rounded bg-black/40 p-2 text-xs">{exportResult.url}</code>}
+                    {exportResult?.error && <Alert><AlertDescription>{exportResult.error}</AlertDescription></Alert>}
+                  </>
+                ) : (
+                  <Alert><AlertDescription>门禁未过（P0），导出阻断</AlertDescription></Alert>
                 )}
               </TabsContent>
               <TabsContent value="stages" className="pt-2">

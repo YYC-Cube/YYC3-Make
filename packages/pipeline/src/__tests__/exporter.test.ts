@@ -40,6 +40,9 @@ describe("exportProject（⑦）", () => {
     expect(existsSync(join(r.targetDir, ".gitignore"))).toBe(true)
     expect(existsSync(join(r.targetDir, ".git"))).toBe(false) // local 复制排除 .git
     expect(readFileSync(join(r.targetDir, "README.md"), "utf8")).toContain("export-demo")
+    // M2-S1：部署 DNA 注入
+    expect(existsSync(join(r.targetDir, ".github", "workflows", "release.yml"))).toBe(true)
+    expect(readFileSync(join(r.targetDir, ".github", "workflows", "release.yml"), "utf8")).toContain("ghcr.io")
   })
 
   it("gate 阻断：坏产物（缺 use client + sk- 凭据）→ 抛导出阻断", async () => {
