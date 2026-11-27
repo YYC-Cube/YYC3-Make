@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261127T131808266Z-97220-bb1bf5110f85",
+  "runStatus": "inconclusive",
+  "errors": [
+    "baseline-read:packages/pipeline/src/core.ts: baseline_snapshot_unreadable: file is missing from task baseline"
+  ],
+  "target": ".",
+  "revision": "b60b1b6b9af153636b9c0357b1234abbf8d7c622",
+  "diffHash": "cb406253b0457d23074179ee228487928c5c36992f835354dd789ffc9cfb44fb",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-27T13:18:08.266Z",
+  "timing": {
+    "startedAt": "2026-11-27T13:18:07.440Z",
+    "completedAt": "2026-11-27T13:18:08.266Z",
+    "durationMs": 826
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 1,
+    "bySeverity": {
+      "low": 1
+    },
+    "byStatus": {
+      "candidate": 1
+    }
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "baseline_snapshot_unreadable": 1,
+      "project_check_failed": 1
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_46b71eb5-d15e-47d1-900b-de1fe486eb13-20261127T131808266Z-97220-bb1bf5110f85.json"
+}

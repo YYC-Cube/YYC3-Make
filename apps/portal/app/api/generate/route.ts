@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { buildSpecFromIntent, scaffoldFromSpec } from "@yyc3-make/pipeline"
+import { buildSpecFromIntent, scaffoldFromSpec, getPopulateEngine, runGateLite, exportAllowed } from "@yyc3-make/pipeline"
 
 // ============================================================
 // YYC³（YanYuCloudCube™ · 注册商标）
@@ -8,8 +8,8 @@ import { buildSpecFromIntent, scaffoldFromSpec } from "@yyc3-make/pipeline"
 // ============================================================
 // Copyright (c) 2026 YanYuCloudCube™（YYC³）| admin@0379.email
 // ============================================================
-// POST /api/generate —— 阶段①②③ 一键执行（chat → SPEC → 骨架）。
-// M1-Stage1 范围：确定性替身（无 LLM 密钥依赖）；④填充留 M1-Stage2。
+// POST /api/generate —— 阶段①→⑤ 一键执行（chat → SPEC → 骨架 → 填充 → 门禁lite）。
+// M1-Stage2：④确定性引擎（LLM 插槽留 Stage3）；⑥预览 = 元数据（devCommand），WebContainer 留 M2。
 // 守护：intent 仅作为字符串解析输入，绝不拼接 shell/SQL；产物落仓内工作区。
 
 export const runtime = "nodejs"
@@ -37,7 +37,16 @@ export async function POST(req: Request) {
   try {
     const spec = buildSpecFromIntent(intent)
     const result = scaffoldFromSpec(spec, roots())
-    return NextResponse.json({ spec, result })
+    const populate = getPopulateEngine().populate(spec, result.outDir)
+    const gate = runGateLite(spec, result.outDir)
+    return NextResponse.json({
+      spec,
+      result,
+      populate,
+      gate,
+      exportAllowed: exportAllowed(gate),
+      preview: { mode: "metadata", devCommand: `cd ${result.outDir} && npm install && npm run dev` },
+    })
   } catch (e) {
     const msg = e instanceof Error ? e.message : "生成失败"
     return NextResponse.json({ error: msg }, { status: 422 })
@@ -45,5 +54,10 @@ export async function POST(req: Request) {
 }
 
 export function GET() {
-  return NextResponse.json({ stage: "M1-Stage1", pipeline: ["intent", "spec", "scaffold"], llm: "deterministic-stub" })
+  return NextResponse.json({
+    stage: "M1-Stage2",
+    pipeline: ["intent", "spec", "scaffold", "populate", "gate-lite"],
+    llm: "deterministic (LLM slot: MAKE_LLM_PROVIDER)",
+    preview: "metadata (WebContainer → M2)",
+  })
 }
