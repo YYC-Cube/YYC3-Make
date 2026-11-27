@@ -6,3 +6,4 @@ coverage/
 *.tsbuildinfo
 .env.local
 .make-workspace/
+.mimosa/
