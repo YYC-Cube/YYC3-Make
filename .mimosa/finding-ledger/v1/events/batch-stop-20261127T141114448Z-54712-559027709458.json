@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261127T141114448Z-54712-559027709458",
+  "runId": "20261127T141114448Z-54712-559027709458",
+  "runStatus": "inconclusive",
+  "coverage": {
+    "status": "partial",
+    "reasons": [
+      {
+        "code": "baseline_partial",
+        "stage": "baseline",
+        "target": ".",
+        "detail": "baseline capture had enumeration or snapshot errors",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "baseline",
+        "target": ".",
+        "detail": "baseline_partial: baseline capture had enumeration or snapshot errors",
+        "affectsCompletion": true
+      }
+    ]
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": "c6cc4e153a1b61db80aa7971cce2cace968c0c05",
+  "diffHash": "0344e13df885b35aa100ab1b05eceac6c5a7065412265b81f2ef4d6b8d336a82",
+  "rulesVersion": "unavailable",
+  "sessionHash": "87e1c163980dd884090e20f455bf527ab752be66103a3f83c9a2ec79e5f3f0a3",
+  "reportRef": ".mimosa/reports/task-review-sess_46b71eb5-d15e-47d1-900b-de1fe486eb13-20261127T141114448Z-54712-559027709458.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [
+    {
+      "file": "packages/pipeline/src/populate.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "packages/pipeline/src/gate.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "packages/pipeline/src/__tests__/populate-gate.test.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "packages/pipeline/src/index.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "apps/portal/app/api/generate/route.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "apps/portal/app/page.tsx",
+      "direct": "complete",
+      "projectContext": "partial"
+    }
+  ],
+  "recordedAt": "2026-11-27T14:11:14.680Z"
+}
