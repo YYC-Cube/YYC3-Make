@@ -1,0 +1,12 @@
+{
+  "name": "@yyc3-make/registry-sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "lint": "echo \"(registry-sync) lint 待接 eslint 9 flat\"",
+    "build": "echo \"(registry-sync) 纯 TS 源发布，构建留待 tsup 化\""
+  }
+}

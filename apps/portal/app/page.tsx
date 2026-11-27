@@ -1,11 +1,5 @@
 "use client"
 
-// 注：@yyc3/ui barrel 顶层引 Form（react-hook-form），RHF 7.92 的 react-server
-// 导出条件会剥离 FormProvider/Controller——页面级消费 ui 包须 "use client"
-// （ui 包 server-safe 子入口拆分已登记治理域观察项）。
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@yyc3/ui"
-import { PIPELINE_STAGES } from "@yyc3-make/pipeline"
-
 // ============================================================
 // YYC³（YanYuCloudCube™ · 注册商标）
 // 言启象限 | 语枢未来 · Words Initiate Quadrants, Language Serves as Core for Future
@@ -13,40 +7,126 @@ import { PIPELINE_STAGES } from "@yyc3-make/pipeline"
 // ============================================================
 // Copyright (c) 2026 YanYuCloudCube™（YYC³）| admin@0379.email
 // ============================================================
-// M0' 门户骨架页：渲染管线阶段机（来自 @yyc3-make/pipeline），
-// 并消费 @yyc3/ui（底座自证）。chat/SPEC 编辑器按 M1 迭代。
-export default function HomePage() {
-  return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-8 p-10">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold">YYC3-Make · 言构</h1>
-        <p className="text-sm opacity-60">描述 → 生产级 Next.js 项目（M0&apos; 骨架已就位）</p>
-      </div>
+// M1-Stage1 门户：chat 输入 → /api/generate（①意图②SPEC③骨架）→
+// 展示 SPEC 卡与产物路径。④填充/⑥预览留 Stage2。
+import * as UI from "@yyc3/ui"
+import { PIPELINE_STAGES } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全（无 node:fs）
+import { useState } from "react"
 
-      <Card className="w-full max-w-3xl">
+const {
+  Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardContent, CardDescription,
+  CardHeader, CardTitle, Input, Label, Separator, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger,
+} = UI
+
+interface GenResponse {
+  spec?: { projectName: string; industry: string; template: string; pages: string[]; bom: Record<string, string> }
+  result?: { outDir: string; filesCopied: number; specPath: string }
+  error?: string
+}
+
+export default function HomePage() {
+  const [intent, setIntent] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState<GenResponse | null>(null)
+
+  async function generate() {
+    setLoading(true); setData(null)
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ intent }),
+      })
+      setData(await res.json())
+    } catch (e) {
+      setData({ error: e instanceof Error ? e.message : "网络错误" })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main className="min-h-screen space-y-8 p-10">
+      <header className="space-y-2 text-center">
+        <h1 className="text-3xl font-bold">YYC3-Make · 言构</h1>
+        <p className="text-sm opacity-60">M1-Stage1：chat → SPEC → 骨架（确定性管线已通）</p>
+      </header>
+
+      <Card className="mx-auto w-full max-w-3xl">
         <CardHeader>
-          <CardTitle>七阶段生成管线</CardTitle>
-          <CardDescription>
-            骨架确定性、填充智能化——③⑤⑦ 不经 LLM（阶段机内核来自 @yyc3-make/pipeline）
-          </CardDescription>
+          <CardTitle>描述你想构建的项目</CardTitle>
+          <CardDescription>示例：做一个音乐播放器「my-music」；医疗问诊系统；金融量化看板</CardDescription>
         </CardHeader>
-        <CardContent>
-          <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {PIPELINE_STAGES.map((s) => (
-              <li key={s.key} className="flex items-center gap-3 rounded border border-white/10 px-3 py-2">
-                <span className="text-xs opacity-50">{s.id}</span>
-                <span className="text-sm font-medium">{s.name}</span>
-                <Badge variant={s.llm ? "default" : "secondary"}>{s.llm ? "LLM" : "确定性"}</Badge>
-                <span className="ml-auto text-xs opacity-40">{s.agent}</span>
-              </li>
-            ))}
-          </ol>
+        <CardContent className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="intent">意图</Label>
+            <Input
+              id="intent"
+              value={intent}
+              onChange={(e) => setIntent(e.target.value)}
+              placeholder="做一个 AI 智能体平台「demo-app」"
+              onKeyDown={(e) => e.key === "Enter" && !loading && generate()}
+            />
+          </div>
+          <Button onClick={generate} disabled={loading || intent.trim().length < 2}>
+            {loading ? "生成中…" : "生成骨架"}
+          </Button>
         </CardContent>
       </Card>
 
-      <Button variant="outline" disabled>
-        chat 入口 · M1 上线
-      </Button>
+      {loading && (
+        <div className="mx-auto max-w-3xl space-y-2">
+          <Skeleton className="h-6 w-2/3" /><Skeleton className="h-6 w-1/2" />
+        </div>
+      )}
+
+      {data?.error && (
+        <Alert className="mx-auto max-w-3xl">
+          <AlertTitle>生成失败</AlertTitle>
+          <AlertDescription>{data.error}</AlertDescription>
+        </Alert>
+      )}
+
+      {data?.spec && data.result && (
+        <Card className="mx-auto w-full max-w-3xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              SPEC · {data.spec.projectName} <Badge>{data.spec.industry}</Badge>
+            </CardTitle>
+            <CardDescription>模板 {data.spec.template} ｜ 复制 {data.result.filesCopied} 文件</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <div className="font-mono text-xs opacity-70">产物：{data.result.outDir}</div>
+            <Separator />
+            <Tabs defaultValue="bom">
+              <TabsList>
+                <TabsTrigger value="bom">BOM</TabsTrigger>
+                <TabsTrigger value="pages">页面</TabsTrigger>
+                <TabsTrigger value="stages">管线</TabsTrigger>
+              </TabsList>
+              <TabsContent value="bom" className="flex flex-wrap gap-1.5 pt-2">
+                {Object.entries(data.spec.bom).map(([k, v]) => (
+                  <Badge key={k} variant="outline" className="font-mono text-[10px]">{k}@{v}</Badge>
+                ))}
+              </TabsContent>
+              <TabsContent value="pages" className="flex gap-1.5 pt-2">
+                {data.spec.pages.map((p) => <Badge key={p} variant="secondary">{p}</Badge>)}
+              </TabsContent>
+              <TabsContent value="stages" className="pt-2">
+                {PIPELINE_STAGES.map((s) => (
+                  <div key={s.key} className="flex items-center gap-2 py-0.5 text-xs">
+                    <Badge variant={["intent", "spec", "scaffold"].includes(s.key) ? "default" : "outline"}>
+                      {s.id} {s.name}
+                    </Badge>
+                    <span className="opacity-40">{s.llm ? "LLM" : "确定性"}</span>
+                    <span className="ml-auto opacity-30">{["intent", "spec", "scaffold"].includes(s.key) ? "✅ M1-S1" : "待 Stage2+"}</span>
+                  </div>
+                ))}
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      )}
     </main>
   )
 }
