@@ -54,9 +54,55 @@ function copyTree(src: string, dest: string): number {
   return count
 }
 
+/** 部署 DNA 注入：Dockerfile + next.config.ts standalone（蓝图不带，scaffold 层补齐） */
+function ensureDeployable(outDir: string) {
+  // Dockerfile（承 Template-NextJS 血统，多阶段 standalone + NAS AMD64 平台）
+  if (!existsSync(join(outDir, "Dockerfile"))) {
+    writeFileSync(join(outDir, "Dockerfile"), DOCKERFILE_TEMPLATE)
+  }
+  // next.config.ts 确认含 output: "standalone"（无则追加）
+  const ncPath = join(outDir, "next.config.ts")
+  if (existsSync(ncPath)) {
+    const nc = readFileSync(ncPath, "utf8")
+    if (!nc.includes("standalone")) {
+      const patched = nc.replace(
+        /const (nextConfig(?::\s*NextConfig)?)\s*=\s*\{/,
+        'const $1 = {\n  output: "standalone" as const,',
+      )
+      writeFileSync(ncPath, patched !== nc ? patched : nc + '\n// 部署必要：standalone 输出\n;(nextConfig as any).output = "standalone"\n')
+    }
+  }
+}
+
+const DOCKERFILE_TEMPLATE = [
+  "# ============================================================",
+  "# YYC³（YanYuCloudCube™ · 注册商标）· YYC3-Make 生成物 Dockerfile",
+  "# NAS 部署目标：linux/amd64（TOS 7 x86_64 实测口径）",
+  "# ============================================================",
+  "FROM --platform=linux/amd64 node:22-alpine AS deps",
+  "WORKDIR /app",
+  "COPY package.json pnpm-lock.yaml* ./",
+  "RUN corepack enable && pnpm install --frozen-lockfile || pnpm install",
+  "",
+  "FROM --platform=linux/amd64 node:22-alpine AS build",
+  "WORKDIR /app",
+  "COPY --from=deps /app/node_modules ./node_modules",
+  "COPY . .",
+  "RUN corepack enable && pnpm build",
+  "",
+  "FROM --platform=linux/amd64 node:22-alpine AS runner",
+  "WORKDIR /app",
+  "ENV NODE_ENV=production",
+  "COPY --from=build /app/.next/standalone ./",
+  "COPY --from=build /app/.next/static ./.next/static",
+  "EXPOSE 3000",
+  "CMD [\"node\", \"server.js\"]",
+  "",
+].join("\n")
+
 /**
  * 阶段③ 主函数：蓝图 → 实例化项目。
- * 变量替换：package.json 的 name 字段 → spec.projectName（其余字节不动，保证可回归）。
+ * 变量替换：package.json name → spec.projectName；部署 DNA 注入（Dockerfile + standalone）。
  */
 export function scaffoldFromSpec(specInput: Spec, opts: ScaffoldOptions): ScaffoldResult {
   const spec = SpecSchema.parse(specInput)
@@ -74,8 +120,7 @@ export function scaffoldFromSpec(specInput: Spec, opts: ScaffoldOptions): Scaffo
   }
 
   const filesCopied = copyTree(src, outDir)
-
-  // 变量替换：仅 package.json.name（最小侵入）
+  ensureDeployable(outDir) // 部署 DNA：Dockerfile + standalone（蓝图不带，此层补齐）
   const pkgPath = join(outDir, "package.json")
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8"))
   pkg.name = spec.projectName

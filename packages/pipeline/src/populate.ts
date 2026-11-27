@@ -64,7 +64,7 @@ import * as UI from "@yyc3/ui"
 
 const { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton, Separator, Tabs, TabsContent, TabsList, TabsTrigger } = UI
 
-const stats: Array<[string, string, string]> = ${JSON.stringify(copy.stats, null, 2)}
+const stats: [string, string, string] = ${JSON.stringify(copy.stats, null, 2)}
 
 export default function HomePage() {
   return (
@@ -76,10 +76,9 @@ export default function HomePage() {
       </header>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        {stats.map(([k, v]) => (
-          <Card key={k}>
-            <CardHeader><CardTitle className="text-sm opacity-60">{k}</CardTitle></CardHeader>
-            <CardContent className="text-2xl font-semibold">{v}</CardContent>
+        {stats.map((s) => (
+          <Card key={s}>
+            <CardContent className="text-2xl font-semibold">{s}</CardContent>
           </Card>
         ))}
       </section>
