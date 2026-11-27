@@ -34,6 +34,27 @@ export default function HomePage() {
   const [data, setData] = useState<GenResponse | null>(null)
   const [exporting, setExporting] = useState(false)
   const [exportResult, setExportResult] = useState<{ url?: string; error?: string } | null>(null)
+  const [imageTag, setImageTag] = useState("")
+  const [deploying, setDeploying] = useState(false)
+  const [deployResult, setDeployResult] = useState<{ plan?: { image: string; hostPort: number; remoteDir: string }; ps?: string; error?: string } | null>(null)
+
+  async function deployToNas() {
+    if (!data?.spec) return
+    setDeploying(true); setDeployResult(null)
+    try {
+      const res = await fetch("/api/deploy", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ project: data.spec.projectName, imageTag }),
+      })
+      const j = await res.json()
+      setDeployResult(j.plan ? { plan: j.plan, ps: j.ps } : { error: j.error ?? "部署失败" })
+    } catch (e) {
+      setDeployResult({ error: e instanceof Error ? e.message : "网络错误" })
+    } finally {
+      setDeploying(false)
+    }
+  }
 
   async function exportTo(target: "github" | "local") {
     if (!data?.spec) return
@@ -179,6 +200,22 @@ export default function HomePage() {
                     </div>
                     {exportResult?.url && <code className="block rounded bg-black/40 p-2 text-xs">{exportResult.url}</code>}
                     {exportResult?.error && <Alert><AlertDescription>{exportResult.error}</AlertDescription></Alert>}
+                    <Separator />
+                    <div className="space-y-1">
+                      <Label htmlFor="image-tag">GHCR 镜像 tag（commit sha / semver）</Label>
+                      <Input id="image-tag" value={imageTag} onChange={(e) => setImageTag(e.target.value)} placeholder="0983831" className="w-40 font-mono" />
+                      <Button size="sm" variant="secondary" onClick={deployToNas} disabled={deploying || !/^[0-9a-f]{7,40}$|^\d+\.\d+\.\d+/.test(imageTag)}>
+                        {deploying ? "部署中…" : "⑦b 部署到 NAS V3"}
+                      </Button>
+                    </div>
+                    {deployResult?.plan && (
+                      <div className="space-y-1 text-xs">
+                        <code className="block rounded bg-black/40 p-2">{deployResult.plan.image}</code>
+                        <div className="opacity-60">端口 {deployResult.plan.hostPort}（TS+LAN 双绑）→ 容器 3000 ｜ {deployResult.plan.remoteDir}</div>
+                        <pre className="max-h-24 overflow-y-auto rounded bg-black/40 p-2 text-[10px] opacity-70">{deployResult.ps}</pre>
+                      </div>
+                    )}
+                    {deployResult?.error && <Alert><AlertDescription>{deployResult.error}</AlertDescription></Alert>}
                   </>
                 ) : (
                   <Alert><AlertDescription>门禁未过（P0），导出阻断</AlertDescription></Alert>

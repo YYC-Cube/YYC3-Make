@@ -27,3 +27,10 @@ export { runGateLite, exportAllowed } from "./gate"
 export type { GateIssue, GateReport } from "./gate"
 export { exportProject } from "./exporter"
 export type { ExportOptions, ExportResult } from "./exporter"
+export {
+  NAS_HOSTS, NAS_PROJECT_ROOT, NAS_DOCKER, MAKE_PORT_RANGE,
+  allocateHostPort, assertImageTag, buildDeployPlan, buildLedgerFragment,
+} from "./deploy"
+export type { DeployPlan } from "./deploy"
+export { deployToNas, retireFromNas, nasOccupiedPorts } from "./deployNas"
+export type { DeployNasOptions, DeployNasResult } from "./deployNas"
