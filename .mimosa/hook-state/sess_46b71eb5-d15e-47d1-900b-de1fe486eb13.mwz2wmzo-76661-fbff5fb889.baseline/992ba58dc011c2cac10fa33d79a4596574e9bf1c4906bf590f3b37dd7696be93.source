@@ -21,3 +21,7 @@ export {
 export type { Industry, Spec, IntentContext } from "./spec"
 export { scaffoldFromSpec } from "./scaffold"
 export type { ScaffoldOptions, ScaffoldResult } from "./scaffold"
+export { deterministicEngine, getPopulateEngine } from "./populate"
+export type { PopulateEngine, PopulateResult } from "./populate"
+export { runGateLite, exportAllowed } from "./gate"
+export type { GateIssue, GateReport } from "./gate"

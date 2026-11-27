@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "pretooluse-84b67edd44aecb9d8c3effb0cf99c05a",
+  "runId": null,
+  "runStatus": "completed",
+  "coverage": {
+    "status": "complete",
+    "reasons": []
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "PreToolUse"
+  },
+  "revision": null,
+  "diffHash": null,
+  "rulesVersion": null,
+  "sessionHash": "87e1c163980dd884090e20f455bf527ab752be66103a3f83c9a2ec79e5f3f0a3",
+  "reportRef": null,
+  "events": [
+    {
+      "eventId": "hook-d14e36eae94c187564e0b668ca1e4526",
+      "findingId": "mimosa-a3bf3843d1fe7b044e873737",
+      "type": "finding_blocked",
+      "at": "2026-11-27T14:31:10.932Z",
+      "identity": {
+        "projectRelativeFile": "packages/pipeline/src/exporter.ts",
+        "ruleId": "security",
+        "codeEvidenceHash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "confidence": "stable"
+      },
+      "scope": "direct",
+      "line": 83,
+      "endLine": 83,
+      "reasonCode": "deny",
+      "reportedToAgent": true,
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "evidenceHash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35"
+      },
+      "sequence": 0
+    }
+  ],
+  "observedFindingIds": [],
+  "verifiedFiles": [],
+  "recordedAt": "2026-11-27T14:31:11.155Z"
+}

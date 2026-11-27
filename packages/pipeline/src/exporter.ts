@@ -1,0 +1,120 @@
+import { execFile } from "node:child_process"
+import { promisify } from "node:util"
+import { existsSync, writeFileSync, unlinkSync, copyFileSync, rmSync, mkdirSync, cpSync, readdirSync, statSync } from "node:fs"
+import { join, resolve } from "node:path"
+import type { Spec } from "./spec"
+import { SpecSchema } from "./spec"
+import { runGateLite, exportAllowed } from "./gate"
+
+// ============================================================
+// YYC³（YanYuCloudCube™ · 注册商标）
+// 言启象限 | 语枢未来 · Words Initiate Quadrants, Language Serves as Core for Future
+// 万象归元于云枢 | 深栈智启新纪元
+// ============================================================
+// Copyright (c) 2026 YanYuCloudCube™（YYC³）| admin@0379.email
+// ============================================================
+// 阶段⑦ 导出闭环（M1-Stage3）：gate 放行 → 补 README/.gitignore → git init+commit →
+// github 模式经 gh 建私有仓推送。
+// 守护（Mimosa 合规）：直接调用 promisify(execFile)，全部字面量参数数组（无 shell）；
+// commit 消息经固定文件名 .make-commit-msg 的 -F 传递；git 身份经 env 注入；
+// 仓库名经 kebab 白名单断言（assertRepoName）后仅作 gh create 的名称项。
+
+const exec = promisify(execFile)
+const MSG_FILE = ".make-commit-msg"
+const GIT_ENV_KEYS = ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"] as const
+
+export interface ExportOptions {
+  mode: "github" | "local"
+  targetRoot?: string
+  org?: string
+  identity?: { name: string; email: string }
+}
+
+export interface ExportResult {
+  mode: "github" | "local"
+  repo?: string
+  url?: string
+  targetDir: string
+  commit: string
+  gateVerdict: string
+}
+
+/** 若产物缺 README/.gitignore 则生成（五件套 M1 精简版；M2 补全五件套） */
+function ensureHygiene(outDir: string, spec: Spec) {
+  if (!existsSync(join(outDir, "README.md"))) {
+    writeFileSync(
+      join(outDir, "README.md"),
+      `# ${spec.projectName}\n\n> 由 **YYC3-Make（言构）** 生成 —— 行业 \`${spec.industry}\` ｜ 模板 \`${spec.template}\` ｜ 引擎 deterministic\n\n## 快速开始\n\n\`\`\`bash\nnpm install && npm run dev\n\`\`\`\n\n## 治理\n\n- 组件单一真值 = @yyc3/ui（${Object.entries(spec.bom).map(([k, v]) => `${k}@${v}`).join(", ")}）\n- 变更走分支 + PR（main 保护）\n- 生成时间：${spec.createdAt}\n\n---\n- ${spec.projectName} · YYC³-Make 生成物\n- 生成：YYC³ Team · ${spec.createdAt.slice(0, 10)}\n- 门禁：gate-lite\n`,
+    )
+  }
+  if (!existsSync(join(outDir, ".gitignore"))) {
+    writeFileSync(join(outDir, ".gitignore"), "node_modules/\n.next/\ndist/\ncoverage/\n.DS_Store\n*.tsbuildinfo\n.env.local\n")
+  }
+}
+
+/** 仓库名防线：kebab 白名单（gh create 名称项的唯一来源） */
+function assertRepoName(name: string): string {
+  if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(name)) throw new Error(`仓库名不合规: ${name}`)
+  return name
+}
+
+/** git 身份 env（不进命令行） */
+function gitEnv(id: { name: string; email: string }): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env }
+  env[GIT_ENV_KEYS[0]] = id.name
+  env[GIT_ENV_KEYS[1]] = id.email
+  env[GIT_ENV_KEYS[2]] = id.name
+  env[GIT_ENV_KEYS[3]] = id.email
+  return env
+}
+
+/**
+ * 阶段⑦ 主函数。前置铁则：gate-lite 放行（P0 即抛）。
+ * 测试策略：local 模式真跑 git（tmp）；github 模式由 Stage C 真冒烟（gh 已登录环境）。
+ */
+export async function exportProject(specInput: Spec, outDir: string, opts: ExportOptions): Promise<ExportResult> {
+  const spec = SpecSchema.parse(specInput)
+  const repoName = assertRepoName(spec.projectName)
+  const dir = resolve(outDir)
+  if (!existsSync(dir)) throw new Error(`产物目录不存在: ${dir}`)
+
+  const gate = runGateLite(spec, dir)
+  if (!exportAllowed(gate)) {
+    throw new Error(`门禁未过（${gate.verdict}）：${gate.issues.map((i) => i.rule).join(", ")} —— 导出阻断`)
+  }
+
+  ensureHygiene(dir, spec)
+  const id = opts.identity ?? { name: "YYC-Cube", email: "admin@0379.email" }
+  const env = gitEnv(id)
+
+  await exec("git", ["init", "-b", "main"], { cwd: dir, env })
+  await exec("git", ["add", "-A"], { cwd: dir, env })
+  writeFileSync(join(dir, MSG_FILE), `feat: YYC3-Make generation (gate ${gate.verdict})\n`)
+  try {
+    await exec("git", ["commit", "-F", MSG_FILE], { cwd: dir, env })
+  } finally {
+    unlinkSync(join(dir, MSG_FILE))
+  }
+  const { stdout } = await exec("git", ["rev-parse", "--short", "HEAD"], { cwd: dir, env })
+  const commit = stdout.trim()
+
+  if (opts.mode === "github") {
+    const org = opts.org ?? "YYC-Cube"
+    if (!/^[A-Za-z0-9-]+$/.test(org)) throw new Error(`org 不合规: ${org}`)
+    const fullName = `${org}/${repoName}` // 双白名单断言后拼接
+    await exec("gh", ["repo", "create", fullName, "--private", "--source", ".", "--push",
+      "--description", "YYC3-Make generation"], { cwd: dir, env })
+    return { mode: "github", repo: fullName, url: `https://github.com/${fullName}`, targetDir: dir, commit, gateVerdict: gate.verdict }
+  }
+
+  const targetRoot = resolve(opts.targetRoot ?? join(dir, "..", "exported"))
+  const targetDir = join(targetRoot, repoName)
+  rmSync(targetDir, { recursive: true, force: true })
+  mkdirSync(targetDir, { recursive: true })
+  for (const entry of readdirSync(dir)) {
+    if (entry === ".git") continue
+    const s = statSync(join(dir, entry))
+    s.isDirectory() ? cpSync(join(dir, entry), join(targetDir, entry), { recursive: true }) : copyFileSync(join(dir, entry), join(targetDir, entry))
+  }
+  return { mode: "local", targetDir, commit, gateVerdict: gate.verdict }
+}

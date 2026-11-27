@@ -81,12 +81,13 @@ export function scaffoldFromSpec(specInput: Spec, opts: ScaffoldOptions): Scaffo
   pkg.name = spec.projectName
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n")
 
-  // SPEC 落盘（阶段④输入与审计凭据）
+  // SPEC 落盘（阶段④输入与审计凭据）：SPEC.json 机读（⑦导出回读）+ SPEC.yaml.md 人读
   const specPath = join(outDir, "SPEC.yaml.md")
   writeFileSync(
     specPath,
     `# YYC3-Make SPEC（阶段②产物，勿手改）\n\n${"```"}yaml\n${JSON.stringify(spec, null, 2)}\n${"```"}\n`,
   )
+  writeFileSync(join(outDir, "SPEC.json"), JSON.stringify(spec, null, 2) + "\n")
 
   return { outDir, filesCopied, specPath }
 }
