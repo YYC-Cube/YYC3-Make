@@ -1,6 +1,6 @@
 {
   "schema_version": "mimosa-task-review/v2",
-  "run_id": "20261127T141114448Z-54712-559027709458",
+  "run_id": "20261127T143536722Z-82761-9d2ace20c151",
   "run_status": "inconclusive",
   "errors": [
     {
@@ -73,128 +73,100 @@
     ],
     "reasons_truncated": false
   },
-  "generated_at": "2026-11-27T14:11:14.448Z",
+  "generated_at": "2026-11-27T14:35:36.722Z",
   "session_id": "sess_46b71eb5-d15e-47d1-900b-de1fe486eb13",
   "target": ".",
-  "revision": "c6cc4e153a1b61db80aa7971cce2cace968c0c05",
+  "revision": "f0b5fa3d83114ffd68175d9da1ae4a516a8a7bcb",
   "rules_version": "unavailable",
-  "diff_hash": "0344e13df885b35aa100ab1b05eceac6c5a7065412265b81f2ef4d6b8d336a82",
+  "diff_hash": "f0938db848238cc46d106f788dacf15de99a18c27cd0a3acec9941a3c96f67e3",
   "diff": {
     "algorithm": "sha256",
     "changed_file_count": 6,
     "changed_files": [
       {
-        "file": "apps/portal/app/api/generate/route.ts",
+        "file": "apps/portal/app/api/export/route.ts",
         "ranges": [
           {
-            "start": 2,
-            "end": 2
-          },
-          {
-            "start": 11,
-            "end": 12
-          },
-          {
-            "start": 40,
-            "end": 49
-          },
-          {
-            "start": 57,
-            "end": 62
+            "start": 1,
+            "end": 54
           }
         ],
-        "before_hash": "6430473b2b2b6bc3435604b7b68028b752e6022778e75dddea727f8176fdec95",
-        "after_hash": "bf45d763c9f79fe1f1862039a227a413d7fe00e504f267135467e1d8e47819b1"
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "8393cee2cdeb5dde29b88fe2b203d07b87a341d9ae34eae4472adc2366a6088d"
       },
       {
         "file": "apps/portal/app/page.tsx",
         "ranges": [
           {
-            "start": 24,
-            "end": 27
+            "start": 35,
+            "end": 54
           },
           {
-            "start": 105,
-            "end": 105
+            "start": 130,
+            "end": 130
           },
           {
-            "start": 107,
-            "end": 107
-          },
-          {
-            "start": 109,
-            "end": 109
-          },
-          {
-            "start": 112,
-            "end": 134
-          },
-          {
-            "start": 140,
-            "end": 146
-          },
-          {
-            "start": 151,
-            "end": 151
-          },
-          {
-            "start": 155,
-            "end": 155
+            "start": 169,
+            "end": 186
           }
         ],
-        "before_hash": "01bcb83eddabab53f32ac12cf3f754e74945299acdf0749f46e329a6c5a3d415",
-        "after_hash": "153ce3df6d8190a1069f98bf28ae2f5bcf815ace44c7ca2459f9bb014191a5f5"
+        "before_hash": "153ce3df6d8190a1069f98bf28ae2f5bcf815ace44c7ca2459f9bb014191a5f5",
+        "after_hash": "fa01a22087b0eaf5499f8bc469742a679f3e2926c23844075fb976ea4b99473b"
       },
       {
-        "file": "packages/pipeline/src/__tests__/populate-gate.test.ts",
+        "file": "packages/pipeline/src/__tests__/exporter.test.ts",
         "ranges": [
           {
             "start": 1,
-            "end": 73
+            "end": 55
           }
         ],
         "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "dcc066aa6287fec5f8b2db323134b1efdd93d09d2f0f7a99264a14b739250ba8"
+        "after_hash": "61e791c286353ae1ecc3237c9178d81e3a34838fe87d394e5df9c37545d412e1"
       },
       {
-        "file": "packages/pipeline/src/gate.ts",
+        "file": "packages/pipeline/src/exporter.ts",
         "ranges": [
           {
             "start": 1,
-            "end": 86
+            "end": 120
           }
         ],
         "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "36f0364fc26711e9b321f0f05dfa78945765bd418b65e6b04a8e3c983967eddd"
+        "after_hash": "9d14077b34f4b0384e72631a7095e2d0326c2e35e25bf9c1f083fbacbd31c883"
       },
       {
         "file": "packages/pipeline/src/index.ts",
         "ranges": [
           {
-            "start": 24,
-            "end": 27
+            "start": 28,
+            "end": 29
           }
         ],
-        "before_hash": "8e0009c29840559f25bf0f52a7c2bf9722dbe5a49a0ec69056c0b63de9bad48f",
-        "after_hash": "63bf657a277321d7b94c8069480cb4b98819d953c7cef795eff6ee52bca5e773"
+        "before_hash": "63bf657a277321d7b94c8069480cb4b98819d953c7cef795eff6ee52bca5e773",
+        "after_hash": "dd7285260cad6164e32114ae00920ffa612f6af5810181b024b0cedb2877b1a8"
       },
       {
-        "file": "packages/pipeline/src/populate.ts",
+        "file": "packages/pipeline/src/scaffold.ts",
         "ranges": [
           {
-            "start": 1,
-            "end": 119
+            "start": 84,
+            "end": 84
+          },
+          {
+            "start": 90,
+            "end": 90
           }
         ],
-        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "4b9a0ec65e66d2e8a2a3a3cdafd814bd1a5e0385b3f5004f35c1bcffdac39852"
+        "before_hash": "898b9f2b647dcab544dd8e52702ab84472d56735a36d36a0fc1a1e83a4af45ce",
+        "after_hash": "32e6a9d02acc04781454da54c01041ce22cbe97d918670409c995a0821545d9a"
       }
     ]
   },
   "timing": {
-    "started_at": "2026-11-27T14:11:13.895Z",
-    "completed_at": "2026-11-27T14:11:14.448Z",
-    "duration_ms": 553,
+    "started_at": "2026-11-27T14:35:36.157Z",
+    "completed_at": "2026-11-27T14:35:36.722Z",
+    "duration_ms": 565,
     "measurement": "hook_wall_clock"
   },
   "tokens": {
@@ -209,8 +181,8 @@
     "profile": "gate",
     "operation": "Stop",
     "outcome": "partial/INCONCLUSIVE",
-    "latencyMs": 553,
-    "peakMemoryBytes": 186564608,
+    "latencyMs": 565,
+    "peakMemoryBytes": 187973632,
     "memoryMeasurement": "max-observed-process-rss",
     "scannedFiles": 6,
     "cache": {
@@ -234,11 +206,173 @@
     "static_fix_verification": "observed_static_only",
     "runtime_verification": "not_performed"
   },
-  "finding_events": [],
+  "finding_events": [
+    {
+      "finding_id": "mimosa-e482dfad03691e50f4c14a1d",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 76,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "blocked",
+      "decision": "deny",
+      "at": "2026-11-27T14:30:43.304Z",
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "1a64d29301ba47bd776b31482d9e21f8c2ca77846dbd5aacc055a469eedf7239",
+        "runtime_oracle": false
+      }
+    },
+    {
+      "finding_id": "mimosa-a3bf3843d1fe7b044e873737",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 83,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "blocked",
+      "decision": "deny",
+      "at": "2026-11-27T14:31:10.932Z",
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "runtime_oracle": false
+      }
+    },
+    {
+      "finding_id": "mimosa-a3bf3843d1fe7b044e873737",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 86,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "blocked",
+      "decision": "deny",
+      "at": "2026-11-27T14:31:49.943Z",
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "runtime_oracle": false
+      }
+    },
+    {
+      "finding_id": "mimosa-e482dfad03691e50f4c14a1d",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 76,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "fixed_candidate",
+      "decision": "repair_observed",
+      "at": "2026-11-27T14:32:21.024Z",
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "1a64d29301ba47bd776b31482d9e21f8c2ca77846dbd5aacc055a469eedf7239",
+        "candidate_before_evidence_hash": "1a64d29301ba47bd776b31482d9e21f8c2ca77846dbd5aacc055a469eedf7239",
+        "post_change_evidence_hash_at_previous_location": "c395e880919ae7a1714453f3e584aa596ce01b3fe80e805812ec80ce3bb2f945",
+        "runtime_oracle": false,
+        "verification": {
+          "method": "mimosa-posttool-static-rescan",
+          "finding_absent": true,
+          "runtime_oracle": false
+        }
+      }
+    },
+    {
+      "finding_id": "mimosa-e482dfad03691e50f4c14a1d",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 76,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "static_verified",
+      "decision": "static_rescan_passed",
+      "at": "2026-11-27T14:32:21.024Z",
+      "evidence": {
+        "kind": "static_scan",
+        "boundary": "observed",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "1a64d29301ba47bd776b31482d9e21f8c2ca77846dbd5aacc055a469eedf7239",
+        "candidate_before_evidence_hash": "1a64d29301ba47bd776b31482d9e21f8c2ca77846dbd5aacc055a469eedf7239",
+        "post_change_evidence_hash_at_previous_location": "c395e880919ae7a1714453f3e584aa596ce01b3fe80e805812ec80ce3bb2f945",
+        "runtime_oracle": false,
+        "verification": {
+          "method": "mimosa-posttool-static-rescan",
+          "finding_absent": true,
+          "runtime_oracle": false
+        }
+      }
+    },
+    {
+      "finding_id": "mimosa-a3bf3843d1fe7b044e873737",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 86,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "fixed_candidate",
+      "decision": "repair_observed",
+      "at": "2026-11-27T14:32:21.024Z",
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "candidate_before_evidence_hash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "post_change_evidence_hash_at_previous_location": "da2d6e70c830bfbe11e11e578427476c006928550afd77eab9c7878f2439cce5",
+        "runtime_oracle": false,
+        "verification": {
+          "method": "mimosa-posttool-static-rescan",
+          "finding_absent": true,
+          "runtime_oracle": false
+        }
+      }
+    },
+    {
+      "finding_id": "mimosa-a3bf3843d1fe7b044e873737",
+      "file": "packages/pipeline/src/exporter.ts",
+      "line": 86,
+      "rule_id": "security",
+      "severity": "high",
+      "category": "命令注入",
+      "status": "static_verified",
+      "decision": "static_rescan_passed",
+      "at": "2026-11-27T14:32:21.024Z",
+      "evidence": {
+        "kind": "static_scan",
+        "boundary": "observed",
+        "producer": "deterministic",
+        "source": "semgrep",
+        "evidence_hash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "candidate_before_evidence_hash": "c197c173d937d8d633c8a6f7eba71403662343d8c7c6cfaecc414bdebada8f35",
+        "post_change_evidence_hash_at_previous_location": "da2d6e70c830bfbe11e11e578427476c006928550afd77eab9c7878f2439cce5",
+        "runtime_oracle": false,
+        "verification": {
+          "method": "mimosa-posttool-static-rescan",
+          "finding_absent": true,
+          "runtime_oracle": false
+        }
+      }
+    }
+  ],
   "findings": [],
   "artifacts": {
-    "immutable_report": ".mimosa/reports/task-review-sess_46b71eb5-d15e-47d1-900b-de1fe486eb13-20261127T141114448Z-54712-559027709458.json",
+    "immutable_report": ".mimosa/reports/task-review-sess_46b71eb5-d15e-47d1-900b-de1fe486eb13-20261127T143536722Z-82761-9d2ace20c151.json",
     "latest_report": ".mimosa/reports/task-review-sess_46b71eb5-d15e-47d1-900b-de1fe486eb13.json",
-    "history_summary": ".mimosa/history/run-20261127T141114448Z-54712-559027709458.json"
+    "history_summary": ".mimosa/history/run-20261127T143536722Z-82761-9d2ace20c151.json"
   }
 }

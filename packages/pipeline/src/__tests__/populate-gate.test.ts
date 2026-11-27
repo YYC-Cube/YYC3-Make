@@ -53,8 +53,21 @@ describe("gate-lite（⑤）", () => {
     deterministicEngine.populate(spec, sr.outDir)
     const rep = runGateLite(spec, sr.outDir)
     expect(rep.verdict).toBe("PASS")
-    expect(rep.checksRun).toBe(5)
+    expect(rep.checksRun).toBe(6)
     expect(exportAllowed(rep)).toBe(true)
+  })
+
+  it("R9（数据库铁律）：SQL 模板插值/拼接 → P0 阻断", () => {
+    const out = mkdtempSync(join(tmpdir(), "s2-sql-")); tmps.push(out)
+    mkdirSync(join(out, "app"), { recursive: true })
+    const spec = buildSpecFromIntent("随便「sql-x」")
+    writeFileSync(join(out, "app/page.tsx"), '"use client"\nexport default function P(){ return null }')
+    writeFileSync(join(out, "app/db.ts"), 'export const q = (id: string) => db.query(`SELECT * FROM users WHERE id=${id}`)\n')
+    writeFileSync(join(out, "package.json"), JSON.stringify({ name: spec.projectName }))
+    const rep = runGateLite(spec, out)
+    expect(rep.verdict).toBe("P0")
+    expect(rep.issues.map((i) => i.rule).join()).toContain("sql-template-literal")
+    expect(exportAllowed(rep)).toBe(false)
   })
 
   it("缺 use client → P0 阻断；含 sk- 凭据 → P0；缺 ui import → P1", () => {

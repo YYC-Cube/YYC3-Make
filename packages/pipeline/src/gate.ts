@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import type { Spec } from "./spec"
 
@@ -30,6 +30,24 @@ const SECRET_PATTERNS: Array<[string, RegExp]> = [
   ["api-key-assign", /api[_-]?key\s*[:=]\s*["'][^"']{8,}["']/i],
   ["password-assign", /password\s*[:=]\s*["'][^"']{4,}["']/i],
 ]
+
+/** R9 守护（数据库铁律）：SQL 拼接模式——query/execute 调用中含模板插值或字符串拼接（P0） */
+const SQL_INJECTION_PATTERNS: Array<[string, RegExp]> = [
+  ["sql-template-literal", /\b(?:execute|query|raw)\s*\(\s*[`"'][^`"']*(?:SELECT|INSERT|UPDATE|DELETE)[^`"']*[`"']?\s*\$\{/im],
+  ["sql-concat", /["'`](?:SELECT|INSERT|UPDATE|DELETE)\s[^"'`]*["'`]\s*\+\s*\w+/im],
+]
+
+/** 递归收集产物内 .ts/.tsx 源文件（R9 扫描面；排除依赖与构建产物） */
+function collectSourceFiles(dir: string, acc: string[] = [], depth = 0): string[] {
+  if (depth > 6) return acc
+  for (const entry of readdirSync(dir)) {
+    if (entry === "node_modules" || entry === ".next" || entry === ".git" || entry === "dist") continue
+    const p = join(dir, entry)
+    if (statSync(p).isDirectory()) collectSourceFiles(p, acc, depth + 1)
+    else if (entry.endsWith(".ts") || entry.endsWith(".tsx")) acc.push(p)
+  }
+  return acc
+}
 
 export function runGateLite(spec: Spec, outDir: string): GateReport {
   const issues: GateIssue[] = []
@@ -70,6 +88,16 @@ export function runGateLite(spec: Spec, outDir: string): GateReport {
     }
   }
 
+  // 检查 6（R9 守护·数据库铁律）：全产物源码 SQL 拼接零容忍（P0）
+  for (const file of collectSourceFiles(outDir)) {
+    const src = readFileSync(file, "utf8")
+    for (const [name, re] of SQL_INJECTION_PATTERNS) {
+      if (re.test(src)) {
+        issues.push({ level: "P0", rule: `sql-${name}`, message: `疑似 SQL 拼接（${name}）：${file}` })
+      }
+    }
+  }
+
   const worst = issues.some((i) => i.level === "P0")
     ? "P0"
     : issues.some((i) => i.level === "P1")
@@ -77,7 +105,7 @@ export function runGateLite(spec: Spec, outDir: string): GateReport {
       : issues.some((i) => i.level === "P2")
         ? "P2"
         : "PASS"
-  return { verdict: worst, issues, checksRun: 5 }
+  return { verdict: worst, issues, checksRun: 6 }
 }
 
 /** 导出判级（承 stages.gatesExport 语义，供⑦使用） */

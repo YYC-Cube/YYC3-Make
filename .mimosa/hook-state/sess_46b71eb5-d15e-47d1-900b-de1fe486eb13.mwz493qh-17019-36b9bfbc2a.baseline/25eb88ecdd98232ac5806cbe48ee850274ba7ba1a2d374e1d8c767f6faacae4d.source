@@ -1,0 +1,26 @@
+{
+  "name": "@yyc3-make/portal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack --port 3300",
+    "build": "next build",
+    "start": "next start",
+    "lint": "echo \"(portal) lint 待接 eslint 9 flat\"",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@yyc3/ui": "^2.1.2",
+    "@yyc3-make/pipeline": "workspace:*",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0"
+  }
+}

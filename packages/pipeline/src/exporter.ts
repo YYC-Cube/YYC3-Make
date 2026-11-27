@@ -39,16 +39,71 @@ export interface ExportResult {
   gateVerdict: string
 }
 
-/** 若产物缺 README/.gitignore 则生成（五件套 M1 精简版；M2 补全五件套） */
+/** M2-S1：GHCR 发布流水线模板（固定内容零注入面；tag=commit 即钉版 R4）
+ *  注：GitHub 表达式统一走 \u0024{{ }} 转义——模板字面量中不得出现裸 "${" 序列
+ *  （webpack 序列化会损坏 \${ 转义，Stage3 后实测教训）。 */
+const RELEASE_WORKFLOW = [
+  "name: Release (GHCR)",
+  "",
+  "# ============================================================",
+  "# YYC³（YanYuCloudCube™ · 注册商标）· YYC3-Make 生成物发布 DNA",
+  "# 镜像: ghcr.io/<repo>:<short-sha> —— 钉版禁 latest（R4）",
+  "# 通道: GHCR（D1 推荐；NAS 部署器经 /Volume3/docker/<project>/ 拉取）",
+  "# ============================================================",
+  "on:",
+  "  push:",
+  "    branches: [main]",
+  "",
+  "env:",
+  "  REGISTRY: ghcr.io",
+  "  REPO_FULL: " + "$" + "{{ github.repository }}",
+  "  SHA: " + "$" + "{{ github.sha }}",
+  "",
+  "jobs:",
+  "  release:",
+  "    runs-on: [self-hosted, yyc3-22]",
+  "    permissions:",
+  "      contents: read",
+  "      packages: write",
+  "    steps:",
+  "      - uses: actions/checkout@v4",
+  "      - uses: pnpm/action-setup@v4",
+  "        with:",
+  "          version: 10.17.0",
+  "      - uses: actions/setup-node@v4",
+  "        with:",
+  "          node-version: 22",
+  "          cache: pnpm",
+  "      - run: pnpm install --frozen-lockfile || pnpm install",
+  "      - run: pnpm build",
+  "      - name: Build image (tag = short sha)",
+  "        run: |",
+  '          IMAGE="' + "$" + '{REGISTRY}' + "/" + "$" + '{REPO_FULL}"',
+  '          TAG="' + "$" + '{SHA}"',
+  '          docker build -t "$IMAGE:${TAG:0:7}" .',
+  '          echo "$IMAGE:${TAG:0:7}" > .image-tag',
+  "      - name: Push pinned tag",
+  "        run: |",
+  '          IMAGE="' + "$" + '{REGISTRY}' + "/" + "$" + '{REPO_FULL}"',
+  '          docker push "$IMAGE:$(cat .image-tag)"',
+  "",
+].join("\n")
+
+/** 若产物缺 README/.gitignore/release.yml 则生成（五件套 M1 精简版；M2 补全五件套） */
 function ensureHygiene(outDir: string, spec: Spec) {
   if (!existsSync(join(outDir, "README.md"))) {
     writeFileSync(
       join(outDir, "README.md"),
-      `# ${spec.projectName}\n\n> 由 **YYC3-Make（言构）** 生成 —— 行业 \`${spec.industry}\` ｜ 模板 \`${spec.template}\` ｜ 引擎 deterministic\n\n## 快速开始\n\n\`\`\`bash\nnpm install && npm run dev\n\`\`\`\n\n## 治理\n\n- 组件单一真值 = @yyc3/ui（${Object.entries(spec.bom).map(([k, v]) => `${k}@${v}`).join(", ")}）\n- 变更走分支 + PR（main 保护）\n- 生成时间：${spec.createdAt}\n\n---\n- ${spec.projectName} · YYC³-Make 生成物\n- 生成：YYC³ Team · ${spec.createdAt.slice(0, 10)}\n- 门禁：gate-lite\n`,
+      `# ${spec.projectName}\n\n> 由 **YYC3-Make（言构）** 生成 —— 行业 \`${spec.industry}\` ｜ 模板 \`${spec.template}\` ｜ 引擎 deterministic\n\n## 快速开始\n\n\`\`\`bash\nnpm install && npm run dev\n\`\`\`\n\n## 治理\n\n- 组件单一真值 = @yyc3/ui（${Object.entries(spec.bom).map(([k, v]) => `${k}@${v}`).join(", ")}）\n- 变更走分支 + PR（main 保护）\n- 生成时间：${spec.createdAt}\n\n## 部署\n\n- push main 自动构建 GHCR 镜像（tag=short sha）；NAS 部署见 compose（R1-R8 约束）\n\n---\n- ${spec.projectName} · YYC³-Make 生成物\n- 生成：YYC³ Team · ${spec.createdAt.slice(0, 10)}\n- 门禁：gate-lite（6 查）\n`,
     )
   }
   if (!existsSync(join(outDir, ".gitignore"))) {
     writeFileSync(join(outDir, ".gitignore"), "node_modules/\n.next/\ndist/\ncoverage/\n.DS_Store\n*.tsbuildinfo\n.env.local\n")
+  }
+  const wf = join(outDir, ".github", "workflows", "release.yml")
+  if (!existsSync(wf)) {
+    mkdirSync(join(outDir, ".github", "workflows"), { recursive: true })
+    writeFileSync(wf, RELEASE_WORKFLOW)
   }
 }
 
