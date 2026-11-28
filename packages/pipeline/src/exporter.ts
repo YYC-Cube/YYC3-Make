@@ -89,7 +89,31 @@ const RELEASE_WORKFLOW = [
   "",
 ].join("\n")
 
-/** 若产物缺 README/.gitignore/release.yml 则生成（五件套 M1 精简版；M2 补全五件套） */
+/** 五件套模板常量（SSOT 对齐 ~/YYC-Cube/docs-kit/） */
+function ensureFivefold(outDir: string, spec: Spec) {
+  // LICENSE（MIT——家族开源默认）
+  if (!existsSync(join(outDir, "LICENSE"))) {
+    writeFileSync(join(outDir, "LICENSE"),
+      "MIT License\n\nCopyright (c) 2026 YanYuCloudCube™（YYC³）\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n")
+  }
+  // CONTRIBUTING.md
+  if (!existsSync(join(outDir, "CONTRIBUTING.md"))) {
+    writeFileSync(join(outDir, "CONTRIBUTING.md"),
+      "# 贡献指南\n\n## 开发流程\n\n1. Fork → 建分支（`feat/xxx` 或 `fix/xxx`）\n2. 五段全绿：`pnpm lint && pnpm type-check && pnpm test && pnpm build`\n3. 提交 PR（Conventional Commits）\n4. main 保护：一切变更走 PR\n\n## 规约\n\n- 组件单一真值 = @yyc3/ui（勿自建副本）\n- 版本锚定 = VERSION_ANCHOR.yaml（先改锚定再升级）\n- 实测铁律：入库必过生产前置\n")
+  }
+  // SECURITY.md
+  if (!existsSync(join(outDir, "SECURITY.md"))) {
+    writeFileSync(join(outDir, "SECURITY.md"),
+      "# 安全策略\n\n## 报告漏洞\n\n邮箱：admin@0379.email\n\n## 已知约束\n\n- 密钥零落盘（.env.local 不入库）\n- SQL 一律参数绑定（gate-lite R9 拦截）\n- 依赖钉版（禁 latest）\n")
+  }
+  // CHANGELOG.md
+  if (!existsSync(join(outDir, "CHANGELOG.md"))) {
+    writeFileSync(join(outDir, "CHANGELOG.md"),
+      "# Changelog\n\n## 1.0.0 (" + spec.createdAt.slice(0, 10) + ")\n\n- YYC3-Make 生成初始版本（行业 " + spec.industry + "，模板 " + spec.template + "）\n")
+  }
+}
+
+/** 若产物缺 README/.gitignore/release.yml/五件套 则生成（M2-S5 全量版） */
 function ensureHygiene(outDir: string, spec: Spec) {
   if (!existsSync(join(outDir, "README.md"))) {
     writeFileSync(
@@ -97,6 +121,7 @@ function ensureHygiene(outDir: string, spec: Spec) {
       `# ${spec.projectName}\n\n> 由 **YYC3-Make（言构）** 生成 —— 行业 \`${spec.industry}\` ｜ 模板 \`${spec.template}\` ｜ 引擎 deterministic\n\n## 快速开始\n\n\`\`\`bash\nnpm install && npm run dev\n\`\`\`\n\n## 治理\n\n- 组件单一真值 = @yyc3/ui（${Object.entries(spec.bom).map(([k, v]) => `${k}@${v}`).join(", ")}）\n- 变更走分支 + PR（main 保护）\n- 生成时间：${spec.createdAt}\n\n## 部署\n\n- push main 自动构建 GHCR 镜像（tag=short sha）；NAS 部署见 compose（R1-R8 约束）\n\n---\n- ${spec.projectName} · YYC³-Make 生成物\n- 生成：YYC³ Team · ${spec.createdAt.slice(0, 10)}\n- 门禁：gate-lite（6 查）\n`,
     )
   }
+  ensureFivefold(outDir, spec)
   if (!existsSync(join(outDir, ".gitignore"))) {
     writeFileSync(join(outDir, ".gitignore"), "node_modules/\n.next/\ndist/\ncoverage/\n.DS_Store\n*.tsbuildinfo\n.env.local\n")
   }
