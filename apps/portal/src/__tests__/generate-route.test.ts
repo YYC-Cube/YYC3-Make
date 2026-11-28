@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { mkdtempSync, rmSync, existsSync, readFileSync } from "node:fs"
+import { mkdtempSync, rmSync, existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -30,9 +30,20 @@ async function callGenerate(intent: unknown) {
 
 describe("/api/generate 端到端（真实蓝图仓）", () => {
   it("音乐意图 → T12 模板骨架真实落盘", async () => {
+    // CI 兼容：蓝图仓不可达时用 fixture（本地真实仓覆盖更强）
+    const useReal = existsSync(BLUEPRINTS)
+    const root = useReal ? BLUEPRINTS : (() => {
+      const f = mkdtempSync(join(tmpdir(), "make-e2e-fx-")); outs.push(f)
+      const dir = join(f, "T12-music-player")
+      mkdirSync(join(dir, "app"), { recursive: true })
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fixture", dependencies: {} }))
+      writeFileSync(join(dir, "app/page.tsx"), "export default function P(){return null}")
+      return f
+    })()
+
     const outRoot = mkdtempSync(join(tmpdir(), "make-e2e-"))
     outs.push(outRoot)
-    process.env.MAKE_BLUEPRINTS_ROOT = BLUEPRINTS
+    process.env.MAKE_BLUEPRINTS_ROOT = root
     process.env.MAKE_WORKSPACE_ROOT = outRoot
 
     const { status, body } = await callGenerate("做一个音乐播放器「e2e-music」")
