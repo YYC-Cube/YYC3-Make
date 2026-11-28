@@ -8,8 +8,8 @@
 // core 子入口（浏览器安全）：无 node:fs / node:path —— 客户端组件专用。
 // 骨架引擎（scaffold）仅主入口（server/route 消费）。
 
-export { PIPELINE_STAGES, stageIndex, nextStage, gatesExport } from "./stages"
-export type { StageKey } from "./stages"
+export { PIPELINE_STAGES, FAMILY_AGENTS, stageAgents, stageIndex, nextStage, gatesExport } from "./stages"
+export type { StageKey, AgentInfo } from "./stages"
 export {
   INDUSTRY_TEMPLATE_MAP,
   SpecSchema,
