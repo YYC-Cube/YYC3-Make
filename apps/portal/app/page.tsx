@@ -28,10 +28,17 @@ interface GenResponse {
   error?: string
 }
 
+interface ProjectSummary {
+  name: string; industry: string; template: string; createdAt: string
+  hasDockerfile: boolean; hasCI: boolean; fileCount: number
+}
+
 export default function HomePage() {
   const [intent, setIntent] = useState("")
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<GenResponse | null>(null)
+  const [projects, setProjects] = useState<ProjectSummary[] | null>(null)
+  const [showProjects, setShowProjects] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportResult, setExportResult] = useState<{ url?: string; error?: string } | null>(null)
   const [imageTag, setImageTag] = useState("")
@@ -39,6 +46,15 @@ export default function HomePage() {
   const [deployResult, setDeployResult] = useState<{ plan?: { image: string; hostPort: number; remoteDir: string }; ps?: string; error?: string } | null>(null)
   const [previewCode, setPreviewCode] = useState<string | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
+  async function loadProjects() {
+    setShowProjects(true); setProjects(null)
+    try {
+      const res = await fetch("/api/projects")
+      const j = await res.json()
+      setProjects(j.projects ?? [])
+    } catch { setProjects([]) }
+  }
 
   async function loadPreview() {
     if (!data?.spec) return
@@ -107,10 +123,39 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen space-y-8 p-10">
-      <header className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold">YYC3-Make · 言构</h1>
-        <p className="text-sm opacity-60">M1-Stage1：chat → SPEC → 骨架（确定性管线已通）</p>
+      <header className="flex items-center justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold">YYC3-Make · 言构</h1>
+          <p className="text-xs opacity-50">chat → SPEC → 骨架 → 填充 → 门禁 → 导出 → NAS 部署</p>
+        </div>
+        <Button size="sm" variant="ghost" onClick={loadProjects}>
+          {showProjects ? "隐藏项目" : "项目列表"}
+        </Button>
       </header>
+
+      {showProjects && (
+        <Card className="mx-auto w-full max-w-3xl">
+          <CardHeader><CardTitle className="text-sm">已生成项目（{projects?.length ?? "…"}）</CardTitle></CardHeader>
+          <CardContent>
+            {projects === null ? <Skeleton className="h-8 w-full" /> : projects.length === 0 ? (
+              <p className="text-xs opacity-50">暂无项目——上方输入意图生成第一个</p>
+            ) : (
+              <div className="space-y-1">
+                {projects.map((p) => (
+                  <div key={p.name} className="flex items-center gap-2 text-xs">
+                    <Badge variant="outline" className="font-mono">{p.name}</Badge>
+                    <Badge variant="secondary">{p.industry}</Badge>
+                    <span className="opacity-40">{p.template}</span>
+                    <span className="ml-auto opacity-30">{p.fileCount} 文件</span>
+                    {p.hasDockerfile && <Badge variant="outline" className="text-[9px]">🐳</Badge>}
+                    {p.hasCI && <Badge variant="outline" className="text-[9px]">CI</Badge>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="mx-auto w-full max-w-3xl">
         <CardHeader>

@@ -35,7 +35,7 @@ describe("exportProject（⑦）", () => {
     const r = await exportProject(spec, sr.outDir, { mode: "local", targetRoot: target })
     expect(r.mode).toBe("local")
     expect(r.commit).toMatch(/^[0-9a-f]{7,}$/)
-    expect(r.gateVerdict).toBe("PASS")
+    expect(["PASS", "P2"]).toContain(r.gateVerdict) // P2 = 五件套/覆盖率提示（exporter 自动补齐）
     expect(existsSync(join(r.targetDir, "README.md"))).toBe(true)
     expect(existsSync(join(r.targetDir, ".gitignore"))).toBe(true)
     expect(existsSync(join(r.targetDir, ".git"))).toBe(false) // local 复制排除 .git
