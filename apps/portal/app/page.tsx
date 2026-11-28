@@ -37,6 +37,21 @@ export default function HomePage() {
   const [imageTag, setImageTag] = useState("")
   const [deploying, setDeploying] = useState(false)
   const [deployResult, setDeployResult] = useState<{ plan?: { image: string; hostPort: number; remoteDir: string }; ps?: string; error?: string } | null>(null)
+  const [previewCode, setPreviewCode] = useState<string | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
+  async function loadPreview() {
+    if (!data?.spec) return
+    setPreviewCode(null); setPreviewUrl(null)
+    try {
+      const res = await fetch("/api/preview?project=" + data.spec.projectName)
+      const j = await res.json()
+      if (j.code) setPreviewCode(j.code)
+      if (deployResult?.plan?.hostPort) {
+        setPreviewUrl("http://100.65.172.88:" + deployResult.plan.hostPort)
+      }
+    } catch { /* 静默 */ }
+  }
 
   async function deployToNas() {
     if (!data?.spec) return
@@ -179,12 +194,31 @@ export default function HomePage() {
                   <Badge key={k} variant="outline" className="font-mono text-[10px]">{k}@{v}</Badge>
                 ))}
               </TabsContent>
-              <TabsContent value="preview" className="space-y-1 pt-2 text-xs">
-                {data.preview && (
-                  <>
-                    <div className="opacity-60">模式：{data.preview.mode}（WebContainer → M2）</div>
-                    <code className="block rounded bg-black/40 p-2 font-mono">{data.preview.devCommand}</code>
-                  </>
+              <TabsContent value="preview" className="space-y-2 pt-2">
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={loadPreview}>加载代码预览</Button>
+                  {deployResult?.plan?.hostPort && (
+                    <Badge variant="secondary">NAS :{deployResult.plan.hostPort}</Badge>
+                  )}
+                </div>
+                {previewCode && (
+                  <div className="space-y-1">
+                    <div className="text-xs opacity-50">app/page.tsx（{previewCode.split("\n").length} 行）</div>
+                    <pre className="max-h-64 overflow-auto rounded-lg bg-black/50 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
+                      {previewCode}
+                    </pre>
+                  </div>
+                )}
+                {previewUrl && (
+                  <div className="space-y-1">
+                    <div className="text-xs opacity-50">NAS 实时预览</div>
+                    <iframe src={previewUrl} className="h-64 w-full rounded-lg border border-white/10 bg-white" title="NAS Live Preview" />
+                  </div>
+                )}
+                {!previewCode && !previewUrl && data.preview && (
+                  <div className="text-xs opacity-40">
+                    模式：{data.preview.mode} ｜ {data.preview.devCommand}
+                  </div>
                 )}
               </TabsContent>
               <TabsContent value="export" className="space-y-2 pt-2">
