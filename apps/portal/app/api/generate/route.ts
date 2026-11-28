@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { buildSpecFromIntent, scaffoldFromSpec, getPopulateEngine, runGateLite, exportAllowed, PIPELINE_STAGES, FAMILY_AGENTS } from "@yyc3-make/pipeline"
+import { buildSpecFromIntent, scaffoldFromSpec, getPopulateEngine, runGateLite, exportAllowed, PIPELINE_STAGES, FAMILY_AGENTS, findReference, recommendComponents } from "@yyc3-make/pipeline"
 
 // ============================================================
 // YYC³（YanYuCloudCube™ · 注册商标）
@@ -30,6 +30,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "请求体须为 JSON" }, { status: 400 })
   }
   const intent = (body as { intent?: unknown })?.intent
+  const referenceName = (body as { reference?: unknown })?.reference
   if (typeof intent !== "string" || intent.trim().length < 2 || intent.length > 500) {
     return NextResponse.json({ error: "intent 须为 2-500 字符字符串" }, { status: 400 })
   }
@@ -37,6 +38,10 @@ export async function POST(req: Request) {
   try {
     const t0 = Date.now()
     const spec = buildSpecFromIntent(intent)
+    // T13 参考克隆：查找参考项目并注入推荐组件
+    const reference = typeof referenceName === "string" ? findReference(referenceName) : null
+    if (reference) spec.reference = reference.name
+    const recommendedComponents = recommendComponents(reference)
     const t1 = Date.now()
     const result = scaffoldFromSpec(spec, roots())
     const t2 = Date.now()
@@ -78,6 +83,8 @@ export async function POST(req: Request) {
       bomAudit,
       timing,
       agentTrace,
+      reference: reference ? { name: reference.name, description: reference.description, suggestedComponents: reference.suggestedComponents } : null,
+      recommendedComponents,
       preview: { mode: "metadata", devCommand: `cd ${result.outDir} && npm install && npm run dev` },
     })
   } catch (e) {
