@@ -1,11 +1,38 @@
-# docs/ —— YYC3-Make 文档区
+# docs/ — YYC3-Make 文档架构
 
-| 文档 | 位置 |
+> 本目录为 YYC3-Make 仓的文档唯一入口。规范一律引用工作区 SSOT，不自备副本（铁律）。
+
+## 目录结构
+
+```
+docs/
+├── README.md                          ← 本文件（文档架构索引）
+├── 标准规范/
+│   ├── 开发标准.md                     ← 引用 SSOT + Make 特化
+│   └── 命名与标头标尾.md               ← 引用 SSOT 标头标尾
+├── 架构设计/
+│   ├── 五层架构.md                     ← L1-L5 层次与职责
+│   └── 七阶段管线.md                   ← ①-⑦ 阶段机 + Agent 映射
+├── HTML-设计/
+│   ├── YYC3-HTML-设计指导文档.md       ← v2.1 统一设计规范（Design System）
+│   └── YYC3-HTML-多维组合玩法.md       ← 多页面枢纽玩法
+├── YYC3-RAG-知识架构/                  ← RAG 构建参考（12 章教科书摘要）
+└── （历史文档见 git log）
+```
+
+## 规范引用（不自备副本）
+
+| 规范 | SSOT 路径 |
 |---|---|
-| 生产规划大纲 v1.1.1（SSOT） | `~/YYC-Cube/YYC3-AI快速构建平台-生产规划大纲-20261116.md` |
-| 基座实测验证报告 v1.3.0 | `~/YYC-Cube/deep-analysis/yyc3-foundation-verification-20261127.md` |
-| 资产清单报告 v1.0.1（六矿区五轴） | `~/YYC-Cube/deep-analysis/yyc3-scaffold-inventory-report-20261127.md` |
-| 待决项对账（D1-D4 裁决） | `~/YYC-Cube/deep-analysis/yyc3-pending-decisions-resolution-20261126.md` |
-| L-T 姊妹仓 | `YYC3-Blueprints`（20 行业蓝图）· `YYC3-Template-NextJS`（通用基座） |
+| 标头标尾 | `~/YYC-Cube/YYC3-团队通用-标准规范/YYC3-团队通用-标规文档/YYC3-团队通用-标头标尾.md` |
+| 命名规范 | 同目录 `YYC3-团队通用-命名规范.md` |
+| 开发标准 | 同目录 `YYC3-团队通用-开发标准.md` |
+| 包资产运维 | 同目录 `YYC3-团队通用-包资产运维治理标规.md`（v1.0.3） |
+| 五维驱动 | 同目录 `YYC3-团队通用-五维驱动.md` |
+| 文档闭环 | 同目录 `YYC3-团队通用-文档闭环.md` |
 
-> 本目录只放指针与平台自产设计文档（ADR/接口契约），规范一律引用工作区 SSOT，不自备副本。
+## 变更纪律
+
+- 文档变更走分支 + PR（main 保护）
+- SSOT 规范变更只在 SSOT 目录进行，本目录仅更新引用指针
+- 新增文档须带 front-matter + 四行署名标尾（标头标尾.md §二/§4.3）

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YYC3-Make · 言构 — AI 快速构建平台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/defs%3E%3Crect width='32' height='32' rx='6' fill='url(%23g)'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-weight='700' fill='%23fff' font-family='sans-serif'%3E构%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0a0a0f; --bg2: #12121a; --bg3: #1a1a2e;
+      --surface: rgba(255,255,255,0.03); --surface-hover: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.08); --border-hover: rgba(255,255,255,0.15);
+      --text: #f1f1f6; --text2: rgba(255,255,255,0.65); --text3: rgba(255,255,255,0.35);
+      --accent-v: #8b5cf6; --accent-c: #06b6d4; --accent-e: #22c55e;
+      --radius: 14px; --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); overflow-x: hidden; }
+    ::selection { background: rgba(139,92,246,.3); }
+
+    .hero { text-align: center; padding: 80px 20px 40px; }
+    .hero img { max-width: 720px; width: 100%; height: auto; border-radius: var(--radius); margin-bottom: 24px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; background: linear-gradient(135deg, var(--accent-v), var(--accent-c)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+    .hero p { color: var(--text2); font-size: 1.1rem; max-width: 600px; margin: 0 auto 32px; }
+
+    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 48px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; border: 1px solid var(--border); background: var(--surface); }
+    .badge:hover { border-color: var(--border-hover); background: var(--surface-hover); }
+    .badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-v { background: var(--accent-v); } .dot-c { background: var(--accent-c); } .dot-e { background: var(--accent-e); }
+
+    .stages { max-width: 900px; margin: 0 auto 60px; padding: 0 20px; }
+    .stages h2 { text-align: center; font-size: 1.5rem; margin-bottom: 24px; color: var(--text2); }
+    .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+    .stage-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 12px; text-align: center; transition: all .2s; }
+    .stage-card:hover { background: var(--surface-hover); border-color: var(--border-hover); transform: translateY(-2px); }
+    .stage-card .num { font-size: 2rem; font-weight: 800; color: var(--text3); margin-bottom: 4px; }
+    .stage-card .name { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .stage-card .agent { font-size: 0.7rem; color: var(--text3); }
+    .stage-card .icon { font-size: 1.2rem; margin-bottom: 8px; }
+    .stage-card.deterministic { border-left: 3px solid var(--accent-e); }
+    .stage-card.llm { border-left: 3px solid var(--accent-v); }
+
+    .arch { max-width: 800px; margin: 0 auto 60px; padding: 0 20px; }
+    .arch h2 { text-align: center; font-size: 1.5rem; margin-bottom: 24px; color: var(--text2); }
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .arch-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .arch-card h3 { font-size: 1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .arch-card ul { list-style: none; }
+    .arch-card li { font-size: 0.8rem; color: var(--text2); padding: 2px 0; }
+    .arch-card li::before { content: '▸ '; color: var(--accent-c); }
+
+    .stats { display: flex; justify-content: center; gap: 40px; padding: 40px 20px; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, var(--accent-v), var(--accent-c)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat .label { font-size: 0.8rem; color: var(--text3); }
+
+    .platforms { display: flex; justify-content: center; gap: 16px; padding: 20px; flex-wrap: wrap; }
+    .platform { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); font-size: 0.85rem; color: var(--text2); }
+    .platform img { width: 20px; height: 20px; border-radius: 4px; }
+
+    footer { text-align: center; padding: 40px 20px; border-top: 1px solid var(--border); margin-top: 60px; }
+    footer p { color: var(--text3); font-size: 0.8rem; line-height: 1.8; }
+    footer .brand { font-weight: 700; color: var(--text2); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <img src="yyc3-family.png" alt="YYC³ Family" loading="eager">
+    <h1>YYC3-Make · 言构</h1>
+    <p>团队自用 AI 快速构建平台 —— 描述 → 生产级 Next.js 项目<br>对标 Figma Make，资产私有，七阶段管线，8-Agent 协同</p>
+    <div class="badges">
+      <span class="badge"><span class="dot dot-e"></span>CI 全绿</span>
+      <span class="badge"><span class="dot dot-v"></span>51 测试</span>
+      <span class="badge"><span class="dot dot-c"></span>NAS V3 部署</span>
+      <span class="badge"><span class="dot dot-e"></span>20 行业蓝图</span>
+      <span class="badge"><span class="dot dot-v"></span>308 组件</span>
+      <span class="badge"><span class="dot dot-c"></span>LLM 引擎</span>
+    </div>
+  </div>
+
+  <div class="stages">
+    <h2>七阶段管线 · 8-Agent 协同</h2>
+    <div class="stage-grid">
+      <div class="stage-card llm"><div class="icon">🧭</div><div class="num">1</div><div class="name">意图理解</div><div class="agent">言启·千行</div></div>
+      <div class="stage-card llm"><div class="icon">🤔</div><div class="num">2</div><div class="name">规格生成</div><div class="agent">语枢·万物<br>千里·伯乐</div></div>
+      <div class="stage-card deterministic"><div class="icon">🧠</div><div class="num">3</div><div class="name">骨架实例化</div><div class="agent">元启·天枢</div></div>
+      <div class="stage-card llm"><div class="icon">🎨</div><div class="num">4</div><div class="name">组件填充</div><div class="agent">创想·灵韵</div></div>
+      <div class="stage-card deterministic"><div class="icon">📚</div><div class="num">5</div><div class="name">质量门禁</div><div class="agent">格物·宗师<br>智云·守护</div></div>
+      <div class="stage-card llm"><div class="icon">👤</div><div class="num">6</div><div class="name">预览迭代</div><div class="agent">用户终审</div></div>
+      <div class="stage-card deterministic"><div class="icon">🎯</div><div class="num">7</div><div class="name">导出闭环</div><div class="agent">千里·伯乐</div></div>
+    </div>
+  </div>
+
+  <div class="arch">
+    <h2>五层架构</h2>
+    <div class="arch-grid">
+      <div class="arch-card"><h3>🖥️ L1 门户层</h3><ul><li>chat + 规格卡 + 参考克隆</li><li>项目列表 + 预览双通道</li><li>部署 UI + 指标看板</li></ul></div>
+      <div class="arch-card"><h3>⚙️ L2 编排层</h3><ul><li>七阶段阶段机</li><li>8-Agent 路由</li><li>LLM 引擎（GLM 插槽）</li></ul></div>
+      <div class="arch-card"><h3>📦 L3 资产层</h3><ul><li>20 行业蓝图</li><li>组件注册表（20 组件 8 分类）</li><li>BOM 锚定</li></ul></div>
+      <div class="arch-card"><h3>🐳 L4 运行层</h3><ul><li>Docker 构建验证</li><li>E2E 冒烟（Playwright）</li><li>工作区生命周期</li></ul></div>
+      <div class="arch-card"><h3>🔗 L5 集成层</h3><ul><li>GitHub 导出 + CI</li><li>GHCR 镜像</li><li>NAS V3 部署 + watchdog</li></ul></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">16</div><div class="label">PR 合并</div></div>
+    <div class="stat"><div class="num">51</div><div class="label">测试通过</div></div>
+    <div class="stat"><div class="num">7+1</div><div class="label">管线阶段</div></div>
+    <div class="stat"><div class="num">20</div><div class="label">行业蓝图</div></div>
+  </div>
+
+  <div class="platforms">
+    <div class="platform"><img src="yyc3-icons/macos/AppIcon.iconset/icon_16x16.png" alt="macOS">macOS</div>
+    <div class="platform"><img src="yyc3-icons/ios/AppIcon.appiconset/icon_20x20.png" alt="iOS" onerror="this.style.display='none'">iOS</div>
+    <div class="platform">🌐 Web</div>
+    <div class="platform">🐳 Docker</div>
+    <div class="platform">🖥️ NAS</div>
+  </div>
+
+  <footer>
+    <p class="brand">YYC³（YanYuCloudCube™ · 注册商标）</p>
+    <p>言启象限 | 语枢未来<br>Words Initiate Quadrants, Language Serves as Core for Future</p>
+    <p>© 2026 YanYuCloudCube™（YYC³）· admin@0379.email</p>
+  </footer>
+</body>
+</html>
