@@ -10,7 +10,7 @@
 // M1-Stage1 门户：chat 输入 → /api/generate（①意图②SPEC③骨架）→
 // 展示 SPEC 卡与产物路径。④填充/⑥预览留 Stage2。
 import * as UI from "@yyc3/ui"
-import { PIPELINE_STAGES, INDUSTRY_TEMPLATE_MAP } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全
+import { PIPELINE_STAGES, INDUSTRY_TEMPLATE_MAP, FAMILY_AGENTS } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全
 import { useState } from "react"
 
 const {
@@ -24,6 +24,9 @@ interface GenResponse {
   populate?: { file: string; engine: string }
   gate?: { verdict: string; checksRun: number; issues: Array<{ level: string; rule: string; message: string }> }
   exportAllowed?: boolean
+  bomAudit?: { total: number; compliant: number; rate: number; violations: string[] }
+  timing?: { intent: number; scaffold: number; populate: number; gate: number; total: number }
+  agentTrace?: Array<{ stage: string; name: string; agents: string[]; note?: string; ms: number }>
   preview?: { mode: string; devCommand: string }
   error?: string
 }
@@ -344,16 +347,40 @@ export default function HomePage() {
                   <Alert><AlertDescription>门禁未过（P0），导出阻断</AlertDescription></Alert>
                 )}
               </TabsContent>
-              <TabsContent value="stages" className="pt-2">
+              <TabsContent value="stages" className="space-y-1 pt-2">
                 {PIPELINE_STAGES.map((s) => (
                   <div key={s.key} className="flex items-center gap-2 py-0.5 text-xs">
                     <Badge variant={["intent", "spec", "scaffold", "populate", "gate"].includes(s.key) ? "default" : "outline"}>
                       {s.id} {s.name}
                     </Badge>
+                    {/* T15: 8-Agent 家族成员标注 */}
+                    <span className="flex gap-1">
+                      {s.agents.map((a) => {
+                        const agent = FAMILY_AGENTS[a]
+                        return agent ? (
+                          <span key={a} className="rounded bg-white/5 px-1.5 py-0.5 text-[10px]" title={agent.role}>
+                            {agent.emoji} {agent.name}
+                          </span>
+                        ) : null
+                      })}
+                    </span>
                     <span className="opacity-40">{s.llm ? "LLM" : "确定性"}</span>
-                    <span className="ml-auto opacity-30">{["intent", "spec", "scaffold", "populate", "gate"].includes(s.key) ? "✅ M1-S2" : s.key === "preview" ? "lite（元数据）" : "待 M2"}</span>
+                    <span className="ml-auto opacity-30">{s.agentNote}</span>
                   </div>
                 ))}
+                {/* T14: Agent 路由日志 */}
+                {data.agentTrace && (
+                  <div className="mt-2 space-y-0.5 border-t border-white/5 pt-2 text-[10px] opacity-50">
+                    <div className="font-medium">执行路由</div>
+                    {data.agentTrace.map((t: { stage: string; name: string; agents: string[]; ms: number }) => (
+                      <div key={t.stage} className="flex gap-2">
+                        <span className="w-16 text-right">{t.name}</span>
+                        <span>→ {t.agents.join(" + ")}</span>
+                        <span className="ml-auto font-mono">{t.ms}ms</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </TabsContent>
             </Tabs>
           </CardContent>

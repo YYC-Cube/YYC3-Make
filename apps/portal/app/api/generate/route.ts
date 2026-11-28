@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { buildSpecFromIntent, scaffoldFromSpec, getPopulateEngine, runGateLite, exportAllowed } from "@yyc3-make/pipeline"
+import { buildSpecFromIntent, scaffoldFromSpec, getPopulateEngine, runGateLite, exportAllowed, PIPELINE_STAGES, FAMILY_AGENTS } from "@yyc3-make/pipeline"
 
 // ============================================================
 // YYC³（YanYuCloudCube™ · 注册商标）
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const t0 = Date.now() // T3 北极星埋点
+    const t0 = Date.now()
     const spec = buildSpecFromIntent(intent)
     const t1 = Date.now()
     const result = scaffoldFromSpec(spec, roots())
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     const gate = runGateLite(spec, result.outDir)
     const t4 = Date.now()
 
-    // T5 BOM 审计（合规率 = 锚定形态依赖数 / 总依赖数）
+    // T5 BOM 审计
     const bomEntries = Object.entries(spec.bom)
     const compliant = bomEntries.filter(([, v]) => /^\^?\d/.test(v)).length
     const bomAudit = {
@@ -56,9 +56,18 @@ export async function POST(req: Request) {
       violations: bomEntries.filter(([, v]) => !/^\^?\d/.test(v)).map(([k, v]) => `${k}@${v}`),
     }
 
-    // T3 耗时日志（北极星 #1 数据源）
+    // T3 耗时 + T15 Agent 路由日志
     const timing = { intent: t1 - t0, scaffold: t2 - t1, populate: t3 - t2, gate: t4 - t3, total: t4 - t0 }
     console.log(`[make:metrics] project=${spec.projectName} timing=${JSON.stringify(timing)} bomRate=${bomAudit.rate}% gate=${gate.verdict}`)
+
+    // T15 Agent 路由：每阶段标注执行家族成员
+    const agentTrace = PIPELINE_STAGES.slice(0, 5).map((s) => ({
+      stage: s.key,
+      name: s.name,
+      agents: s.agents.map((a) => FAMILY_AGENTS[a]?.name ?? a),
+      note: s.agentNote,
+      ms: s.key === "intent" ? timing.intent : s.key === "scaffold" ? timing.scaffold : s.key === "populate" ? timing.populate : s.key === "gate" ? timing.gate : 0,
+    }))
 
     return NextResponse.json({
       spec,
@@ -68,6 +77,7 @@ export async function POST(req: Request) {
       exportAllowed: exportAllowed(gate),
       bomAudit,
       timing,
+      agentTrace,
       preview: { mode: "metadata", devCommand: `cd ${result.outDir} && npm install && npm run dev` },
     })
   } catch (e) {

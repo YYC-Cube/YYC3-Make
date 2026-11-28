@@ -10,8 +10,8 @@
 // 骨架阶段（③）确定性不经 LLM；填充阶段（④）才接入 RAG+streamUI。
 // M1-Stage1 已落地：①②（buildSpecFromIntent 确定性替身）+ ③（scaffoldFromSpec）。
 
-export { PIPELINE_STAGES, stageIndex, nextStage, gatesExport } from "./stages"
-export type { StageKey } from "./stages"
+export { PIPELINE_STAGES, FAMILY_AGENTS, stageAgents, stageIndex, nextStage, gatesExport } from "./stages"
+export type { StageKey, AgentInfo } from "./stages"
 export {
   INDUSTRY_TEMPLATE_MAP,
   SpecSchema,
