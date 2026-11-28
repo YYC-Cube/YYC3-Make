@@ -12,6 +12,8 @@
 
 export { PIPELINE_STAGES, FAMILY_AGENTS, stageAgents, stageIndex, nextStage, gatesExport } from "./stages"
 export type { StageKey, AgentInfo } from "./stages"
+export { REFERENCE_PROJECTS, findReference, COMPONENT_REGISTRY, componentsByCategory, verifiedComponents, recommendComponents } from "./registry"
+export type { ReferenceProject, ComponentMeta } from "./registry"
 export {
   INDUSTRY_TEMPLATE_MAP,
   SpecSchema,

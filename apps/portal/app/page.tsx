@@ -10,7 +10,7 @@
 // M1-Stage1 门户：chat 输入 → /api/generate（①意图②SPEC③骨架）→
 // 展示 SPEC 卡与产物路径。④填充/⑥预览留 Stage2。
 import * as UI from "@yyc3/ui"
-import { PIPELINE_STAGES, INDUSTRY_TEMPLATE_MAP, FAMILY_AGENTS } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全
+import { PIPELINE_STAGES, INDUSTRY_TEMPLATE_MAP, FAMILY_AGENTS, REFERENCE_PROJECTS } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全
 import { useState } from "react"
 
 const {
@@ -27,6 +27,8 @@ interface GenResponse {
   bomAudit?: { total: number; compliant: number; rate: number; violations: string[] }
   timing?: { intent: number; scaffold: number; populate: number; gate: number; total: number }
   agentTrace?: Array<{ stage: string; name: string; agents: string[]; note?: string; ms: number }>
+  reference?: { name: string; description: string; suggestedComponents: string[] }
+  recommendedComponents?: string[]
   preview?: { mode: string; devCommand: string }
   error?: string
 }
@@ -38,6 +40,7 @@ interface ProjectSummary {
 
 export default function HomePage() {
   const [intent, setIntent] = useState("")
+  const [reference, setReference] = useState("")
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<GenResponse | null>(null)
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null)
@@ -127,7 +130,7 @@ export default function HomePage() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ intent }),
+        body: JSON.stringify({ intent, reference: reference || undefined }),
       })
       setData(await res.json())
     } catch (e) {
@@ -188,6 +191,20 @@ export default function HomePage() {
               placeholder="做一个 AI 智能体平台「demo-app」"
               onKeyDown={(e) => e.key === "Enter" && !loading && generate()}
             />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="ref">参考项目（可选——风格迁移 + 组件推荐）</Label>
+            <select
+              id="ref"
+              className="w-full rounded-md border border-white/10 bg-zinc-900 px-3 py-1.5 text-sm"
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            >
+              <option value="">— 无参考 —</option>
+              {REFERENCE_PROJECTS.map((r) => (
+                <option key={r.name} value={r.name}>{r.name}（{r.industry}）</option>
+              ))}
+            </select>
           </div>
           <Button onClick={generate} disabled={loading || intent.trim().length < 2}>
             {loading ? "生成中…" : "生成骨架"}
@@ -254,6 +271,20 @@ export default function HomePage() {
                   <span className="opacity-50">页面：</span>
                   {data.spec.pages.map((p) => <Badge key={p} variant="secondary">{p}</Badge>)}
                 </div>
+                {data.reference && (
+                  <div className="space-y-1 rounded-md border border-white/10 bg-white/[0.02] p-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">参考</Badge>
+                      <span className="font-medium">{data.reference.name}</span>
+                    </div>
+                    <div className="opacity-60">{data.reference.description}</div>
+                    <div className="flex flex-wrap gap-1">
+                      {data.reference.suggestedComponents.map((c) => (
+                        <Badge key={c} variant="secondary" className="text-[9px]">{c}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <Button size="sm" onClick={regenerateWithSpec} disabled={loading}>
                   按此规格重新生成
                 </Button>

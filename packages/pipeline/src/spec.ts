@@ -50,6 +50,8 @@ export const SpecSchema = z.object({
   pages: z.array(z.string().min(1)).min(1),
   /** 主题令牌预设（契约唯一 = @yyc3/theme，M1 默认 default） */
   theme: z.string().default("default"),
+  /** T13 参考克隆：参考项目名（REFSERENCES 注册表查找，影响组件推荐） */
+  reference: z.string().optional(),
   /** BOM 引用：包名→锚定版本（禁 workspace:/file:/latest，见 registry-sync） */
   bom: z.record(z.string(), z.string()).default({}),
   /** 澄清问题（千行：歧义必问；M1 规则引擎可为空） */
