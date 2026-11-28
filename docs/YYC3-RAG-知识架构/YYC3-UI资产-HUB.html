@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="yyc3:domain" content="ui-assets">
+<meta name="description" content="YYC³ UI 素材资产衔接枢纽 — 六源资产底册、脚手架路径、设计令牌与验收清单的可视化导航">
+<title>UI 素材资产衔接枢纽 · 设计资产 | YYC³</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Ctext x='16' y='21' font-size='13' font-weight='700' fill='white' text-anchor='middle' font-family='system-ui'%3EUI%3C/text%3E%3C/svg%3E">
+<!-- ═══════════════════════════════════════════════════════════════
+     YYC³ UI 素材资产衔接枢纽 · 单文件零依赖
+     依据：《YYC3-HTML-设计指导文档》v2.1（令牌 §二 / 布局 §三 / 组件 §四 / HUB §十二）
+     配套：《YYC3-资产衔接-UI素材基座路径.md》（数据底册，与本页 SOURCES[] 一一对应）
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  /* ═══ 背景 ═══ */
+  --bg:#0a0a0f; --bg2:#12121a; --bg3:#1a1a2e;
+  /* ═══ 表面与边框 ═══ */
+  --surface:rgba(255,255,255,0.03); --surface-hover:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.08); --border-hover:rgba(255,255,255,0.15);
+  /* ═══ 文字 ═══ */
+  --text:#f1f1f6; --text2:rgba(255,255,255,0.65); --text3:rgba(255,255,255,0.35);
+  /* ═══ 强调色 ═══ */
+  --accent-v:#8b5cf6; --accent-c:#06b6d4; --accent-e:#22c55e;
+  --accent-r:#ef4444; --accent-o:#f59e0b; --accent-p:#ec4899;
+  /* ═══ 圆角 ═══ */
+  --radius:14px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-full:9999px;
+  /* ═══ 阴影 ═══ */
+  --shadow:0 4px 24px rgba(0,0,0,0.3);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.25); --shadow-md:0 4px 6px rgba(0,0,0,0.28);
+  /* ═══ 间距阶（4 的倍数） ═══ */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px;
+  /* ═══ 字号阶 ═══ */
+  --fs-xs:12px; --fs-sm:14px; --fs-base:16px; --fs-lg:18px;
+  --fs-xl:20px; --fs-2xl:24px; --fs-3xl:30px;
+  --fw-medium:500; --fw-semibold:600; --fw-bold:700;
+  /* ═══ 字体 ═══ */
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  --font-mono:'SF Mono','Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospace;
+  /* ═══ 布局 ═══ */
+  --sidebar-w:280px; --topbar-h:56px;
+}
+.light{
+  --bg:#f5f5f0; --bg2:#e8e8e3; --bg3:#ddd;
+  --surface:rgba(0,0,0,0.02); --surface-hover:rgba(0,0,0,0.05);
+  --border:rgba(0,0,0,0.08); --border-hover:rgba(0,0,0,0.15);
+  --text:#1a1a2e; --text2:rgba(0,0,0,0.55); --text3:rgba(0,0,0,0.3);
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.08); --shadow-md:0 4px 6px rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:var(--fs-base);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-c);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(139,92,246,0.35)}
+
+/* ═══════════ 三段式布局（§三） ═══════════ */
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:50;overflow-y:auto}
+.main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0}
+
+/* ═══════════ 侧边栏 ═══════════ */
+.brand{padding:var(--space-5) var(--space-4) var(--space-4);border-bottom:1px solid var(--border)}
+.brand-row{display:flex;align-items:center;gap:var(--space-3)}
+.brand-logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent-v),var(--accent-c));display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);font-size:15px;color:#fff;flex-shrink:0}
+.brand-name{font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.3}
+.brand-sub{font-size:var(--fs-xs);color:var(--text3);margin-top:2px}
+.search-wrap{padding:var(--space-4);position:relative}
+.search-box{width:100%;padding:9px 12px 9px 34px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:var(--fs-sm);font-family:var(--font);outline:none;transition:border-color .2s}
+.search-box:focus{border-color:var(--accent-v)}
+.search-box::placeholder{color:var(--text3)}
+.search-icon{position:absolute;left:var(--space-6);top:calc(var(--space-4) + 10px);color:var(--text3);pointer-events:none;display:flex}
+.nav{padding:var(--space-2) var(--space-3);flex:1}
+.nav-label{font-size:var(--fs-xs);color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:var(--space-3) var(--space-2) var(--space-2);font-weight:var(--fw-semibold)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);color:var(--text2);cursor:pointer;font-size:var(--fs-sm);transition:background .15s,color .15s;margin-bottom:2px;border:1px solid transparent}
+.nav-item:hover{background:var(--surface-hover);color:var(--text)}
+.nav-item.active{background:rgba(139,92,246,0.12);color:var(--accent-v);border-color:rgba(139,92,246,0.25);font-weight:var(--fw-medium)}
+.nav-item .nv-ico{width:18px;height:18px;flex-shrink:0;display:flex}
+.sidebar-stats{padding:var(--space-4);border-top:1px solid var(--border);font-size:var(--fs-xs);color:var(--text3)}
+.sidebar-stats b{color:var(--accent-v);font-weight:var(--fw-semibold)}
+
+/* ═══════════ 顶栏 ═══════════ */
+.topbar{height:var(--topbar-h);background:rgba(18,18,26,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:var(--space-3);padding:0 var(--space-5);position:sticky;top:0;z-index:40}
+.light .topbar{background:rgba(232,232,227,0.85)}
+.crumb{font-size:var(--fs-sm);color:var(--text2);display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.crumb b{color:var(--text);font-weight:var(--fw-semibold);white-space:nowrap}
+.hamburger{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);width:34px;height:34px;align-items:center;justify-content:center;color:var(--text2);cursor:pointer}
+.topbar-links{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.doc-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);color:var(--text2);font-size:var(--fs-xs);cursor:pointer;transition:all .15s;white-space:nowrap}
+.doc-link:hover{border-color:var(--border-hover);color:var(--text);text-decoration:none;background:var(--surface-hover)}
+.doc-link.primary{background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.3);color:var(--accent-v)}
+.theme-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;transition:all .15s;flex-shrink:0}
+.theme-btn:hover{border-color:var(--border-hover);color:var(--accent-o)}
+.theme-btn .ico-sun{display:none}
+.light .theme-btn .ico-sun{display:flex}
+.light .theme-btn .ico-moon{display:none}
+
+/* ═══════════ 主内容 ═══════════ */
+.content{padding:var(--space-8) var(--space-10);max-width:1200px;width:100%;margin:0 auto;flex:1}
+.view-title{font-size:var(--fs-3xl);font-weight:var(--fw-bold);margin-bottom:var(--space-2)}
+.view-desc{color:var(--text2);font-size:var(--fs-sm);margin-bottom:var(--space-8);max-width:720px}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-10);margin-bottom:var(--space-8);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,0.18),transparent 70%);pointer-events:none}
+.hero h1{font-size:var(--fs-2xl);font-weight:var(--fw-bold);margin-bottom:var(--space-2)}
+.hero p{color:var(--text2);font-size:var(--fs-sm);max-width:640px}
+.hero .hero-tags{display:flex;gap:var(--space-2);margin-top:var(--space-5);flex-wrap:wrap}
+
+/* 徽章 / 胶囊 */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--radius-full);font-size:var(--fs-xs);font-weight:var(--fw-medium);line-height:1.6;white-space:nowrap}
+.badge.v{background:rgba(139,92,246,0.14);color:var(--accent-v);border:1px solid rgba(139,92,246,0.3)}
+.badge.c{background:rgba(6,182,212,0.12);color:var(--accent-c);border:1px solid rgba(6,182,212,0.3)}
+.badge.e{background:rgba(34,197,94,0.12);color:var(--accent-e);border:1px solid rgba(34,197,94,0.3)}
+.badge.o{background:rgba(245,158,11,0.12);color:var(--accent-o);border:1px solid rgba(245,158,11,0.3)}
+.badge.r{background:rgba(239,68,68,0.12);color:var(--accent-r);border:1px solid rgba(239,68,68,0.3)}
+.badge.p{background:rgba(236,72,153,0.12);color:var(--accent-p);border:1px solid rgba(236,72,153,0.3)}
+.badge.mute{background:var(--surface);color:var(--text3);border:1px solid var(--border)}
+
+/* KPI 统计格 */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--space-4);margin-bottom:var(--space-8)}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);transition:border-color .2s,transform .2s}
+.kpi:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+.kpi .k-num{font-size:var(--fs-2xl);font-weight:var(--fw-bold);font-family:var(--font-mono);line-height:1.2}
+.kpi .k-num small{font-size:var(--fs-xs);color:var(--text3);font-weight:var(--fw-medium);margin-left:4px}
+.kpi .k-label{font-size:var(--fs-xs);color:var(--text2);margin-top:var(--space-1)}
+.kpi.kv .k-num{color:var(--accent-v)} .kpi.kc .k-num{color:var(--accent-c)}
+.kpi.ke .k-num{color:var(--accent-e)} .kpi.ko .k-num{color:var(--accent-o)}
+.kpi.kp .k-num{color:var(--accent-p)}
+
+/* 过滤 chip 栏 */
+.chip-bar{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-6)}
+.chip{padding:6px 14px;border-radius:var(--radius-full);background:var(--surface);border:1px solid var(--border);color:var(--text2);font-size:var(--fs-xs);cursor:pointer;transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--border-hover);color:var(--text)}
+.chip.on{background:rgba(139,92,246,0.14);border-color:rgba(139,92,246,0.35);color:var(--accent-v);font-weight:var(--fw-medium)}
+
+/* ═══ 卡片（§4.1） ═══ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-6);transition:all .2s;position:relative;scroll-margin-top:80px}
+.card:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.card.flash{border-color:var(--accent-v);box-shadow:0 0 0 3px rgba(139,92,246,0.25)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--space-5)}
+.card-grid.wide{grid-template-columns:1fr}
+.src-card{border-top:3px solid var(--cat-color,var(--accent-v))}
+.src-head{display:flex;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-3)}
+.src-ico{width:42px;height:42px;border-radius:var(--radius-sm);background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.src-title{font-size:var(--fs-lg);font-weight:var(--fw-semibold);line-height:1.3}
+.src-sub{font-size:var(--fs-xs);color:var(--text3);margin-top:2px}
+.src-badges{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3)}
+.src-desc{font-size:var(--fs-sm);color:var(--text2);margin-bottom:var(--space-4)}
+.path-row{display:flex;gap:var(--space-2);align-items:flex-start;font-family:var(--font-mono);font-size:var(--fs-xs);margin-bottom:var(--space-2)}
+.path-row .pk{color:var(--text3);flex-shrink:0;width:56px;font-family:var(--font)}
+.path-row .pv{color:var(--accent-c);word-break:break-all;min-width:0}
+.stat-row{display:flex;gap:var(--space-2);flex-wrap:wrap;margin:var(--space-3) 0}
+.mini-stat{font-size:var(--fs-xs);color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 9px}
+.mini-stat b{color:var(--text);font-family:var(--font-mono)}
+.value-list{margin:var(--space-3) 0 var(--space-4);padding-left:18px;font-size:var(--fs-sm);color:var(--text2)}
+.value-list li{margin-bottom:5px}
+.value-list li::marker{color:var(--accent-v)}
+.action-bar{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-2)}
+.jump-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:var(--fs-xs);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s;border:1px solid;text-decoration:none}
+.jump-btn:hover{text-decoration:none;transform:translateY(-1px)}
+.jump-btn.v{background:rgba(139,92,246,0.14);border-color:rgba(139,92,246,0.35);color:var(--accent-v)}
+.jump-btn.c{background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:var(--accent-c)}
+.jump-btn.ghost{background:var(--surface);border-color:var(--border);color:var(--text2)}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm);margin:var(--space-3) 0 var(--space-5)}
+.tbl th{text-align:left;padding:10px 12px;color:var(--text3);font-size:var(--fs-xs);font-weight:var(--fw-semibold);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.tbl tr:hover td{background:var(--surface)}
+.tbl td code{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--accent-c)}
+
+/* 色板 */
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-4);margin-bottom:var(--space-8)}
+.swatch{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--surface)}
+.swatch .sw-color{height:64px}
+.swatch .sw-body{padding:var(--space-3) var(--space-4)}
+.swatch .sw-name{font-size:var(--fs-sm);font-weight:var(--fw-semibold)}
+.swatch .sw-val{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text2);margin-top:2px}
+.swatch .sw-use{font-size:var(--fs-xs);color:var(--text3);margin-top:2px}
+
+/* 清单 */
+.check-list{list-style:none;margin-bottom:var(--space-8)}
+.check-list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm);color:var(--text2)}
+.check-list li .ck{color:var(--accent-e);flex-shrink:0;font-weight:var(--fw-bold)}
+.check-list.must li .ck{color:var(--accent-r)}
+.sec-title{font-size:var(--fs-xl);font-weight:var(--fw-semibold);margin:var(--space-8) 0 var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--border)}
+.note{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);font-size:var(--fs-sm);color:var(--text2);margin-bottom:var(--space-6)}
+.note b{color:var(--accent-o)}
+.info-note{background:rgba(6,182,212,0.07);border:1px solid rgba(6,182,212,0.25);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);font-size:var(--fs-sm);color:var(--text2);margin-bottom:var(--space-6)}
+.info-note b{color:var(--accent-c)}
+.empty-tip{padding:var(--space-10);text-align:center;color:var(--text3);font-size:var(--fs-sm)}
+
+/* 页脚 */
+.footer{border-top:1px solid var(--border);padding:var(--space-8) var(--space-10);text-align:center;color:var(--text3);font-size:var(--fs-xs);background:var(--bg2)}
+.footer .f-brand{font-weight:var(--fw-bold);color:var(--text2);margin-bottom:4px}
+.footer .f-slogan{margin-bottom:4px}
+.footer a{color:var(--text2)}
+
+/* ═══════════ 移动端（§3.3） ═══════════ */
+.mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:45}
+@media (max-width:768px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s;width:270px}
+  .sidebar.open{transform:translateX(0)}
+  .mask.show{display:block}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .content{padding:var(--space-5) var(--space-4)}
+  .hero{padding:var(--space-6)}
+  .topbar{padding:0 var(--space-4)}
+  .topbar-links .doc-link{display:none}
+  .topbar-links .doc-link.primary{display:inline-flex}
+  .view-title{font-size:var(--fs-2xl)}
+}
+@media (max-width:375px){
+  .card-grid{grid-template-columns:1fr}
+}
+@media print{
+  .sidebar,.topbar,.hamburger,.mask{display:none}
+  .main{margin-left:0}
+  body{background:#fff;color:#000}
+}
+</style>
+<script>
+/* 主题初始化（§2.3：在 body 之前内联执行，防 FOUC） */
+(function(){
+  try{ if(localStorage.getItem('yyc3:theme')==='light') document.documentElement.classList.add('light'); }catch(e){}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════ 侧边栏 ═══════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-logo">UI</div>
+        <div>
+          <div class="brand-name">资产衔接枢纽</div>
+          <div class="brand-sub">YYC³ UI 素材底册 · v1.2</div>
+        </div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+      <input type="text" id="searchInput" class="search-box" placeholder="搜索资产源 / 路径 / 标签…">
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-label">导航</div>
+      <div class="nav-item" data-view="overview" onclick="go('overview')"><span class="nv-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>总览</div>
+      <div class="nav-item" data-view="sources" onclick="go('sources')"><span class="nv-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>资产源（6）</div>
+      <div class="nav-item" data-view="scaffold" onclick="go('scaffold')"><span class="nv-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>脚手架路径</div>
+      <div class="nav-item" data-view="mirror" onclick="go('mirror')"><span class="nv-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>镜像库（38）</div>
+      <div class="nav-item" data-view="design" onclick="go('design')"><span class="nv-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-3 1-2 3-2 4 1 4-3a9 9 0 0 0-8-8z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="14.5" cy="7" r="1" fill="currentColor"/></svg></span>设计令牌</div>
+      <div class="nav-item" data-view="checklist" onclick="go('checklist')"><span class="nv-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>验收清单</div>
+    </nav>
+    <div class="sidebar-stats">
+      资产源 <b>6</b> 处 · 镜像 <b>4</b> 源（38 文件）<br>
+      六域条目 <b>872</b> · 自动同步 每日 <b>09:30</b>
+    </div>
+  </aside>
+  <div class="mask" id="mask" onclick="toggleSidebar(false)"></div>
+
+  <!-- ═══════ 主区 ═══════ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="crumb"><span>YYC³ 知识架构</span><span>/</span><b id="crumbCur">总览</b></div>
+      <div class="topbar-links">
+        <a class="doc-link primary" href="./YYC3-资产衔接-UI素材基座路径.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>资产底册</a>
+        <a class="doc-link" href="./YYC3-HTML-设计指导文档.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>设计指导 v2.1</a>
+        <a class="doc-link" href="./YYC3-HTML-多维组合玩法.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>组合玩法 14 配方</a>
+        <a class="doc-link" href="./README.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>知识架构索引</a>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" title="切换明暗主题">
+        <span class="ico-moon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></span>
+        <span class="ico-sun"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+      </button>
+    </header>
+
+    <main class="content" id="view"></main>
+
+    <footer class="footer">
+      <div class="f-brand">YYC³（YanYuCloudCube™ · 注册商标）</div>
+      <div class="f-slogan">言启象限 | 语枢未来 · 万象归元于云枢 | 深栈智启新纪元</div>
+      <div>数据底册：<a href="./YYC3-资产衔接-UI素材基座路径.md" target="_blank" rel="noopener noreferrer">资产衔接文档</a> · 令牌依据：设计指导文档 v2.1 · <a href="mailto:admin@0379.email">admin@0379.email</a></div>
+      <div style="margin-top:6px">© 2026 YanYuCloudCube™（YYC³）· 单文件零依赖 · 主题键 yyc3:theme</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   数据层 — 与《YYC3-资产衔接-UI素材基座路径.md》一一对应
+   ═══════════════════════════════════════════════════════ */
+var SOURCES = [
+  {
+    id:'s1-apphub', cat:'hub', icon:'🧭', color:'#8b5cf6',
+    title:'项目全景中心', sub:'YYC3-APP-HUB.html',
+    token:'ok', scale:'122 指南 · 7 类 · 24 技能', form:'数据驱动单文件 SPA',
+    src:'file:///Users/yanyu/YYC-Cube/YYC3-APP-HUB.html',
+    mirror:'./YYC3-资产镜像-UI素材库/YYC3-APP-HUB/YYC3-APP-HUB.html',
+    desc:'「YYC³ 项目全景分析中心」：仪表盘 / 指南 / 技能 / 标准库 / 部署 / 运维 / 计划多视图，GUIDES/SKILLS/INVENTORY 等 25+ 常量数组 + I18N 中英对象驱动渲染。',
+    stats:[['指南','122'],['分类','ai-app 35 / ai-platform 29 … 7 类'],['技能','24'],['盘点','INVENTORY_20261126 · 34 行']],
+    values:['现成暗色仪表盘脚手架：令牌 + 明暗切换 + i18n + 卡片网格 + 过滤栏 + localStorage','数组→render 数据驱动模式，替换数据源即成六域资产浏览器','评分排名（AUDIT_RANK）与 ✅/⏳ 状态可复用为徽章组件'],
+    links:[{label:'打开镜像（工作区）',url:'./YYC3-资产镜像-UI素材库/YYC3-APP-HUB/YYC3-APP-HUB.html',cls:'v'},{label:'正本源 ↗',url:'file:///Users/yanyu/YYC-Cube/YYC3-APP-HUB.html',cls:'ghost'}]
+  },
+  {
+    id:'s2-sixdomain', cat:'data', icon:'📦', color:'#06b6d4',
+    title:'六域资产底册', sub:'YYC3-Package-Ops',
+    token:'data', scale:'131 仓 · 872 条六域', form:'MD + HTML 孪生',
+    src:'file:///Users/yanyu/YYC-Cube/YYC3-Package-Ops/YYC3-六域资产-实况明细.md',
+    mirror:'./YYC3-资产镜像-UI素材库/YYC3-六域资产/',
+    desc:'131 仓资产真值底册（家族 113 · 外来 12 · org 镜像 6）：每仓含命中域计数 → 分域表格 → git ls-files 文件树；同目录含 VERSION_ANCHOR.yaml 版本锚与 ledger 台账。',
+    stats:[['PKG','524（发布 43→51）'],['APP','44'],['SKL','75'],['HUB','112'],['MCP','59'],['PLG','58']],
+    values:['872 条资产真值（版本 / 发布状态 / workspace / 文件树）是资产目录 UI 的权威数据底册','MD 与 HTML 孪生同构，口径一致可合并入库','治理状态徽章（✅/⏳）可复用为通用状态组件模式'],
+    links:[{label:'打开镜像 MD（工作区）',url:'./YYC3-资产镜像-UI素材库/YYC3-六域资产/YYC3-六域资产-实况明细.md',cls:'v'},{label:'正本 MD ↗',url:'file:///Users/yanyu/YYC-Cube/YYC3-Package-Ops/YYC3-六域资产-实况明细.md',cls:'c'},{label:'镜像 HTML 孪生（17MB）',url:'./YYC3-资产镜像-UI素材库/YYC3-六域资产/YYC3-六域资产-实况明细.html',cls:'ghost'},{label:'版本锚（镜像）',url:'./YYC3-资产镜像-UI素材库/YYC3-六域资产/VERSION_ANCHOR.yaml',cls:'ghost'}]
+  },
+  {
+    id:'s3-kb', cat:'hub', icon:'📚', color:'#22c55e',
+    title:'知识库站点', sub:'YYC3-Knowledge-Base / docs',
+    token:'ok', scale:'27 分类页 · 547 项目', form:'枢纽 + 分类页互跳网',
+    src:'file:///Users/yanyu/YYC-Cube/personal/YYC3-Knowledge-Base/docs/YYC3-KNOWLEDGE-BASE.html',
+    mirror:'./YYC3-资产镜像-UI素材库/YYC3-知识库站点/',
+    desc:'总枢纽内嵌 DATA（27 类 / 547 项目 JSON 注册表）→ hash 路由 cat-/project-；27 个 *-VISUAL-ARCHITECTURE.html 分类页与枢纽、索引页纯相对链接互跳，离线可用。',
+    stats:[['分类页','27 + index'],['项目','547'],['路由','hash cat-/project-'],['状态','localStorage 归档/收藏 + i18n']],
+    values:['「一套模板 × 数据驱动批量生成」的可验证模式，可作 UI 库一致性回归基准','枢纽↔分类↔索引三级纯相对链接导航网，可直接嵌入 DGX Spark 本地环境','280px 侧栏 + 毛玻璃顶栏 + chip 过滤 + 详情抽屉成套暗色组件'],
+    links:[{label:'打开镜像枢纽（工作区）',url:'./YYC3-资产镜像-UI素材库/YYC3-知识库站点/YYC3-KNOWLEDGE-BASE.html',cls:'v'},{label:'镜像分类索引',url:'./YYC3-资产镜像-UI素材库/YYC3-知识库站点/YYC3-Knowledge-Base/index.html',cls:'c'},{label:'镜像 DGX 离线 HUB',url:'./YYC3-资产镜像-UI素材库/YYC3-知识库站点/DGX-SPARK-HUB-OFFLINE.html',cls:'ghost'},{label:'正本枢纽 ↗',url:'file:///Users/yanyu/YYC-Cube/personal/YYC3-Knowledge-Base/docs/YYC3-KNOWLEDGE-BASE.html',cls:'ghost'}]
+  },
+  {
+    id:'s4-dev', cat:'repo', icon:'🧊', color:'#f59e0b',
+    title:'工程资产卷（冻结）', sub:'/Volumes/Development',
+    token:'frozen', scale:'22,653 文档 · 40,713 组件源', form:'仓库群 · 整卷只读',
+    src:'file:///Volumes/Development/',
+    desc:'⚠️ 自 2026-11-26 整卷冻结（卷根 FROZEN-20261126.md）：YYC3-UI-KB 二代收集仓、YYC3-KB-UI 三代 turbo monorepo、YYC3-UI-MONO 一代整合、03-Templates 等 12 仓。准入需过 408 行去重 CSV 门禁，只「收情报不收形态」。',
+    stats:[['组件文档','22,653 md'],['组件源','40,713 tsx/jsx'],['组件目录','828'],['模板','133'],['KB-UI','30+ ui-* 包 / ide 130+ 模块']],
+    values:['RAG 语料矿：结构化组件文档（YAML + Props + 用例）+ 源码','KB-UI docs 18 篇治理文档 = 现成知识库方法论','只读参照源：复制到工作区后按准入清单消化，禁止直改或依赖'],
+    links:[{label:'打开卷根（只读）',url:'file:///Volumes/Development/',cls:'c'},{label:'冻结声明',url:'file:///Volumes/Development/FROZEN-20261126.md',cls:'ghost'}]
+  },
+  {
+    id:'s5-nas', cat:'list', icon:'🖥️', color:'#ec4899',
+    title:'NAS TOS7 应用清单', sub:'系统应用清单 · 双视图面板',
+    token:'ok', scale:'61 应用 · 335 面板', form:'清单型单文件模板',
+    src:'file:///Users/yanyu/YYC3-DGX-Spark/YYC3-多端数据库文档/YYC3-NAS-TOS7-系统应用清单.html',
+    mirror:'./YYC3-资产镜像-UI素材库/YYC3-NAS-TOS7/',
+    desc:'单文件离线交互面板：APPS 61 条（id/ver/cat/name/icon/sys/port/desc/docs/git 字段族）+ PANEL_FULL 335 项 + CATS 五分类；双搜索联动、61/335 双视图、明暗主题、移动端抽屉。',
+    stats:[['APPS','61 条 14 字段'],['面板','PANEL_FULL 335'],['分类','5（系统/面板线/自建线/未装/第三方）'],['口径','权威 = 清单.md §十五']],
+    values:['「清单 / 目录型页面」的令牌合规标准模板','statTags / linkTags 渲染函数可抽取为通用卡片组件规范','双视图切换 + 主题持久化 + 搜索联动等已验证交互模式'],
+    links:[{label:'打开镜像面板（工作区）',url:'./YYC3-资产镜像-UI素材库/YYC3-NAS-TOS7/YYC3-NAS-TOS7-系统应用清单.html',cls:'v'},{label:'镜像 MD 底稿',url:'./YYC3-资产镜像-UI素材库/YYC3-NAS-TOS7/YYC3-NAS-TOS7-应用中心应用清单.md',cls:'ghost'},{label:'正本面板 ↗',url:'file:///Users/yanyu/YYC3-DGX-Spark/YYC3-多端数据库文档/YYC3-NAS-TOS7-系统应用清单.html',cls:'ghost'}]
+  },
+  {
+    id:'s6-design', cat:'spec', icon:'📐', color:'#8b5cf6',
+    title:'设计规范双档', sub:'本目录 · 令牌与配方之源',
+    token:'ok', scale:'2 文档 · 14 配方 · 15 章', form:'MD 规范文档',
+    src:'./YYC3-HTML-设计指导文档.md',
+    mirror:'本目录正本（无需镜像）',
+    desc:'《设计指导文档 v2.1》= 怎么写对（令牌 §二 / 布局 §三 / 组件 §四 / HUB §十二 / 新页面 Checklist §十三）；《多维度组合玩法》= 怎么写好（14 组配方 + 编排工程化 + 12 课时）。本枢纽即依前者构建。',
+    stats:[['令牌','6 强调色 + 3 背景 + 阶梯体系'],['配方','14 组（滚动叙事→无障碍主题）'],['HUB','PAGES[] + 深链 + 断链治理'],['门禁','§13 MUST / SHOULD / MAY']],
+    values:['全链路令牌唯一来源：派生页面只换数据不换令牌','14 组配方 = 现代前端能力组合的验收指标与降级矩阵','§12.7 子页面接入约定保证页面网络不断链'],
+    links:[{label:'设计指导文档',url:'./YYC3-HTML-设计指导文档.md',cls:'v'},{label:'多维组合玩法',url:'./YYC3-HTML-多维组合玩法.md',cls:'c'},{label:'资产衔接底册',url:'./YYC3-资产衔接-UI素材基座路径.md',cls:'ghost'}]
+  }
+];
+
+var CATS = [
+  {key:'all', name:'全部', icon:'◉'},
+  {key:'hub',  name:'导航枢纽', icon:'🧭'},
+  {key:'data', name:'数据底册', icon:'📦'},
+  {key:'repo', name:'工程仓库', icon:'🧊'},
+  {key:'list', name:'清单面板', icon:'🖥️'},
+  {key:'spec', name:'设计规范', icon:'📐'}
+];
+
+var SCAFFOLDS = [
+  {pr:'★★★', name:'UI-MONO blueprints', path:'file:///Volumes/Development/YYC3-UI-MONO/blueprints', desc:'T01–T20 共 20 个 Next.js 完整模板（next.config.ts + package.json + app/components/lib + verify-all.sh）', status:'frozen', extra:'冻结卷 · 参照复制，勿直改'},
+  {pr:'★★★', name:'YYC3-Component-Library', path:'file:///Users/yanyu/YYC-Cube/personal/YYC3-Component-Library', desc:'@yyc3/ui@2.1.3 / @yyc3/theme@2.2.0 真值源（组件与主题包正本）', status:'live', extra:'可用 · 令牌真值源'},
+  {pr:'★★☆', name:'YYC3-UI-KB monorepo', path:'file:///Volumes/Development/YYC3-UI-KB/yyc3-monorepo', desc:'turbo + pnpm + vite.lib.config 工程骨架', status:'frozen', extra:'冻结卷 · 只读参照'},
+  {pr:'★★☆', name:'03-Templates', path:'file:///Volumes/Development/03-Templates', desc:'16 行业分类业务模板集合', status:'frozen', extra:'冻结卷 · 只读参照'},
+  {pr:'★☆☆', name:'yyc3-zero-ui-base', path:'file:///Volumes/Development/yyc3-zero-ui-base', desc:'零 UI 基座（极简起点）', status:'frozen', extra:'冻结卷 · 只读参照'},
+  {pr:'★☆☆', name:'YYC3-AI-Agent-Archive', path:'file:///Users/yanyu/YYC-Cube/personal/YYC3-AI-Agent-Archive', desc:'六域最全仓：PKG×101 · HUB×105 · MCP×30 · PLG×32', status:'live', extra:'可用 · 语料参照'},
+  {pr:'HTML', name:'三源 HTML 抽壳（S1/S3/S5）', path:'file:///Users/yanyu/YYC-Cube/YYC3-APP-HUB.html', desc:'单文件 SPA 骨架：数据驱动 + hash 路由 + 令牌层 + 明暗主题，替换 SOURCES[] 即成新应用', status:'live', extra:'推荐 · 零依赖可邮件传输'}
+];
+
+var TOKENS = [
+  {name:'--accent-v', val:'#8b5cf6', use:'紫色 · 品牌 / 强调 / 激活'},
+  {name:'--accent-c', val:'#06b6d4', use:'青色 · 链接 / 信息 / 提示'},
+  {name:'--accent-e', val:'#22c55e', use:'绿色 · 成功 / 完成 / 通过'},
+  {name:'--accent-o', val:'#f59e0b', use:'橙色 · 警告 / 中等难度'},
+  {name:'--accent-r', val:'#ef4444', use:'红色 · 错误 / 危险 / 删除'},
+  {name:'--accent-p', val:'#ec4899', use:'粉色 · 创意 / 多媒体'},
+  {name:'--bg',   val:'#0a0a0f', use:'页面背景（暗色默认）'},
+  {name:'--bg2',  val:'#12121a', use:'侧栏 / 顶栏背景'},
+  {name:'--bg3',  val:'#1a1a2e', use:'Hero 渐变背景'}
+];
+
+var SCALES = [
+  ['间距（4 倍数）','--space-1…12','4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 px'],
+  ['圆角阶','--radius-xs…full','4 / 8 / 12 / 16 / 24 / 9999 px（14px 为 v1 别名）'],
+  ['字号阶','--fs-xs…3xl','12 / 14 / 16 / 18 / 20 / 24 / 30 px'],
+  ['字重阶','--fw-regular…bold','400 / 500 / 600 / 700'],
+  ['阴影阶','--shadow-xs…xl','5 级暗色（浅色模式另行覆写）'],
+  ['图标阶','--icon-xs…tap','14 / 16 / 18 / 24 / 32 / 34 / 44 px（44 = 移动端热区）']
+];
+
+var CHECKS = {
+  must:['令牌取值与《设计指导文档》§二逐字一致，禁止硬编码色值','明暗主题经 yyc3:theme 键持久化，跨页保持一致','单文件零依赖：无 CDN、无 npm、无构建步骤','外链一律 target="_blank" rel="noopener noreferrer"','数据驱动渲染：内容来自 SOURCES/PAGES 等数组，HTML 仅骨架','hash 路由未知值静默回落，不报错','中文搜索支持全角/半角与逐字匹配','768px 断点侧栏折叠为抽屉；375px 无横向滚动'],
+  should:['scroll-margin 预留顶栏高度，深链高亮不遮标题','卡片悬浮态：border 提亮 + surface-hover + 微上移','::selection 品牌紫选中态','backdrop-filter 顶栏毛玻璃（含 -webkit- 前缀）','代码路径展示使用 --font-mono 等宽字体','打印样式：隐藏侧栏与顶栏'],
+  may:['渐进增强：View Transitions / scroll-driven 按配方接入','i18n 双语字典（参照 APP-HUB I18N 结构）','localStorage 收藏/归档状态（参照知识库 kb-fav- 模式）','PWA 离线（配方 12）']
+};
+
+/* ═══════════════════════════════════════════════════════
+   交互层 — 主题 / 路由 / 搜索 / 渲染
+   ═══════════════════════════════════════════════════════ */
+var state = { view:'overview', cat:'all', kw:'', flash:null };
+
+function toggleTheme(){
+  var isLight = document.documentElement.classList.toggle('light');
+  try{ localStorage.setItem('yyc3:theme', isLight ? 'light' : 'dark'); }catch(e){}
+}
+function toggleSidebar(force){
+  var sb = document.getElementById('sidebar'), mk = document.getElementById('mask');
+  var open = (force===undefined) ? !sb.classList.contains('open') : force;
+  sb.classList.toggle('open', open); mk.classList.toggle('show', open);
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function go(view){ location.hash = '#/view/' + view; }
+function setCat(key){ state.cat = key; render(); }
+
+/* 深链路由（§12.5）：#/view/{key} · #/src/{id} · #/search/{kw} */
+function route(){
+  var h = location.hash.replace(/^#\/?/, '');
+  if(!h){ state.view='overview'; state.flash=null; render(); return; }
+  var p = h.split('/');
+  if(p[0]==='view' && p[1]){ state.view=p[1]; state.flash=null; }
+  else if(p[0]==='src' && p[1]){ state.view='sources'; state.flash=p[1]; }
+  else if(p[0]==='search' && p[1]){ state.view='sources'; state.flash=null; state.kw=decodeURIComponent(p[1]); var si=document.getElementById('searchInput'); if(si) si.value=state.kw; }
+  else { state.view='overview'; }
+  render();
+  try{ history.replaceState(null,'',location.hash); }catch(e){}
+}
+window.addEventListener('hashchange', route);
+
+/* 搜索：中文逐字匹配（§5.2） */
+function matchSrc(s, kw){
+  if(!kw) return true;
+  var hay = (s.title+' '+s.sub+' '+s.desc+' '+(s.tags||[]).join(' ')).toLowerCase().replace(/\s/g,'');
+  var needle = kw.toLowerCase().replace(/\s/g,'');
+  if(hay.indexOf(needle) > -1) return true;
+  for(var i=0;i<needle.length;i++){ if(hay.indexOf(needle[i])===-1) return false; }
+  return true;
+}
+
+/* ─── 渲染：总览 ─── */
+function vOverview(){
+  var h = '';
+  h += '<div class="hero"><h1>YYC³ UI 素材资产衔接枢纽</h1>'
+    + '<p>六源资产底册的可视化导航：项目全景 · 六域真值 · 知识库站点 · 冻结工程卷 · NAS 清单 · 设计规范。全部 HTML 源经令牌核验与《设计指导文档 v2.1》同源同构。</p>'
+    + '<div class="hero-tags"><span class="badge v">令牌一体 · #8b5cf6 / #06b6d4</span><span class="badge c">全链路跳转</span><span class="badge e">镜像自动同步 · 每日 09:30</span><span class="badge o">冻结卷只读</span></div></div>';
+  h += '<div class="kpi-grid">';
+  var kpis = [
+    ['6','处','资产源登记','kv'],['872','条','六域资产真值','kc'],
+    ['122','条','项目指南（S1）','ke'],['547','项','知识库项目（S3）','kp'],
+    ['38','文件','工作区镜像（每日同步）','kv'],['40,713','个','组件源（S4 冻结）','ko'],['4/4','合规','HTML 源令牌核验','kv']
+  ];
+  kpis.forEach(function(k){ h += '<div class="kpi '+k[4]+'"><div class="k-num">'+k[0]+'<small>'+k[1]+'</small></div><div class="k-label">'+k[3]+'</div></div>'; });
+  h += '</div>';
+  h += '<div class="info-note"><b>使用方式</b> — 左侧导航切换视图；顶栏直达三份规范文档；本页数据与 <a href="./YYC3-资产衔接-UI素材基座路径.md" target="_blank" rel="noopener noreferrer">资产衔接底册</a> 一一对应，改一处须同步两处。</div>';
+  h += '<div class="info-note"><b>镜像与自动同步</b> — 四源资产已复用至工作区镜像库 <code>YYC3-资产镜像-UI素材库/</code>（38 文件 · 约 21MB）：卡片主按钮打开<b>工作区镜像</b>（相对路径、离线可用），正本源以 file:// 备选。LaunchAgent <code>com.yyc3.ui-asset-mirror</code> 每日 09:30 自动同步正本 → 镜像；健康度见镜像库 <code>.sync/last-sync.txt</code>。<b>38 个镜像文件的完整清单与逐文件直达，见左侧「镜像库」视图</b>；详见<a href="./YYC3-资产镜像-UI素材库/README.md" target="_blank" rel="noopener noreferrer">镜像库 README</a>。</div>';
+  h += '<h2 class="sec-title" style="border-top:none;padding-top:0;margin-top:0">资产源速览</h2><div class="card-grid">';
+  SOURCES.forEach(function(s){
+    h += '<div class="card src-card" id="ov-'+s.id+'" style="--cat-color:'+s.color+'">'
+      + '<div class="src-head"><div class="src-ico">'+s.icon+'</div><div><div class="src-title">'+esc(s.title)+'</div><div class="src-sub">'+esc(s.sub)+'</div></div></div>'
+      + '<div class="src-badges">'+tokenBadge(s.token)+'<span class="badge mute">'+esc(s.scale)+'</span></div>'
+      + '<div class="src-desc">'+esc(s.desc.slice(0,60))+'…</div>'
+      + '<div class="action-bar"><a class="jump-btn v" href="#/src/'+s.id+'">查看详情 →</a></div></div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+/* ─── 渲染：资产源 ─── */
+function vSources(){
+  var h = '<h2 class="view-title">资产源（6 处）</h2><p class="view-desc">六源明细：路径、概述、数据结构、令牌核验与可取价值。点击「跳转」直达资产本体（file:// 新标签打开）。</p>';
+  h += '<div class="chip-bar">';
+  CATS.forEach(function(c){
+    var n = c.key==='all' ? SOURCES.length : SOURCES.filter(function(s){return s.cat===c.key;}).length;
+    h += '<span class="chip'+(state.cat===c.key?' on':'')+'" onclick="setCat(\''+c.key+'\')">'+c.icon+' '+c.name+'（'+n+'）</span>';
+  });
+  h += '</div>';
+  var list = SOURCES.filter(function(s){ return (state.cat==='all'||s.cat===state.cat) && matchSrc(s,state.kw); });
+  if(!list.length) return h + '<div class="empty-tip">无匹配资产源 — 换个关键词试试</div>';
+  h += '<div class="card-grid wide">';
+  list.forEach(function(s){
+    var stats = s.stats.map(function(x){ return '<span class="mini-stat">'+esc(x[0])+' <b>'+esc(x[1])+'</b></span>'; }).join('');
+    var vals = s.values.map(function(v){ return '<li>'+esc(v)+'</li>'; }).join('');
+    var links = s.links.map(function(l){
+      return '<a class="jump-btn '+l.cls+'" href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+' ↗</a>';
+    }).join('');
+    h += '<div class="card src-card" id="src-'+s.id+'" style="--cat-color:'+s.color+'">'
+      + '<div class="src-head"><div class="src-ico">'+s.icon+'</div><div><div class="src-title">'+esc(s.title)+'</div><div class="src-sub">'+esc(s.sub)+'</div></div></div>'
+      + '<div class="src-badges">'+tokenBadge(s.token)+'<span class="badge mute">'+esc(s.form)+'</span></div>'
+      + '<div class="src-desc">'+esc(s.desc)+'</div>'
+      + '<div class="path-row"><span class="pk">正本</span><span class="pv">'+esc(s.src||s.links[s.links.length-1].url)+'</span></div>'
+      + '<div class="path-row"><span class="pk">镜像</span><span class="pv">'+esc(s.mirror||'—（冻结卷/工作区正本，不设镜像）')+'</span></div>'
+      + '<div class="stat-row">'+stats+'</div>'
+      + '<ul class="value-list">'+vals+'</ul>'
+      + '<div class="action-bar">'+links+'</div></div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+/* ─── 渲染：脚手架 ─── */
+function vScaffold(){
+  var h = '<h2 class="view-title">基座脚手架可取路径</h2><p class="view-desc">高质量基座的可取路径清单（按优先级）。冻结卷只读参照：复制到工作区 → 过 RAG 构建文档第 04 章准入 → 按即拉即用 SOP 七步接入。</p>';
+  h += '<div class="note"><b>冻结约束</b> — /Volumes/Development 整卷自 2026-11-26 只读（FROZEN-20261126.md）：只收情报不收形态，禁止直改、禁止作为运行时依赖。</div>';
+  h += '<div class="card-grid">';
+  SCAFFOLDS.forEach(function(t){
+    var st = t.status==='frozen' ? '<span class="badge o">⚠️ 冻结只读</span>' : '<span class="badge e">✅ 可用</span>';
+    h += '<div class="card">'
+      + '<div class="src-head"><div class="src-ico" style="background:rgba(6,182,212,0.08);border-color:rgba(6,182,212,0.2)">🧱</div>'
+      + '<div><div class="src-title">'+esc(t.name)+'</div><div class="src-sub">'+t.pr+'</div></div></div>'
+      + '<div class="src-badges">'+st+'<span class="badge mute">'+esc(t.extra)+'</span></div>'
+      + '<div class="src-desc">'+esc(t.desc)+'</div>'
+      + '<div class="path-row"><span class="pk">路径</span><span class="pv">'+esc(t.path)+'</span></div>'
+      + '<div class="action-bar"><a class="jump-btn c" href="'+t.path+'" target="_blank" rel="noopener noreferrer">打开路径 ↗</a></div></div>';
+  });
+  h += '</div>';
+  h += '<div class="info-note"><b>取用流程</b> — 冻结卷只读参照 → 复制到工作区 → 21 项准入清单（RAG 构建文档 04 章）→ 基座 SOP 七步接入（S1 立项 → S7 登记回流）→ 验收（复用率 ≥80%、LCP ≤2.5s、零令牌硬编码）。</div>';
+  return h;
+}
+
+/* ─── 渲染：镜像库（38 文件全量覆盖） ─── */
+var KB_CATS = ['Agent-智能体','AgentHub-行业智能体','AI-应用工具','AI-模型服务','Business-商业应用','Cloud-云原生','Data-数据存储','Design-设计资源','Desktop-桌面应用','Doc-文档知识','Editor-编辑器扩展','Finance-金融量化','Frontend-前端框架','IDE-编辑器内核','LSP-语言服务','Model-训练数据','NVIDIA-官方文库','Plugin-插件协议','Runtime-标准库','Security-安全合规','Shell-终端','Skills-技能包','Syntax-语法高亮','Tool-开发工具链','TypeDef-类型定义','UI-界面组件','WebSpec-Web标准'];
+function vMirror(){
+  var base='./YYC3-资产镜像-UI素材库';
+  var h='<h2 class="view-title">镜像库（4 源 · 38 文件 · 约 21MB）</h2><p class="view-desc">四源正本的工作区镜像完整清单 — 与同步脚本 PAIRS/DIR_PAIRS 一一对应，逐文件直达。正本为准 · 单向同步 · 逐字一致。</p>';
+  h+='<div class="info-note"><b>自动同步</b> — LaunchAgent <code>com.yyc3.ui-asset-mirror</code>：每日 09:30 + 登录触发；脚本 <a href="'+base+'/YYC3-资产镜像-同步.sh" target="_blank" rel="noopener noreferrer">YYC3-资产镜像-同步.sh</a>（rsync 单向 · 幂等 · 缺源跳过不删除）；健康口径 <code>.sync/last-sync.txt</code> 的 <code>missing=0</code>；管理命令见 <a href="'+base+'/README.md" target="_blank" rel="noopener noreferrer">镜像库 README</a>。</div>';
+  function tbl(rows){
+    var t='<table class="tbl"><tr><th>文件</th><th>说明</th><th>打开</th></tr>';
+    rows.forEach(function(r){
+      t+='<tr><td><code>'+esc(r[0])+'</code></td><td>'+esc(r[1])+'</td><td><a class="jump-btn ghost" style="padding:3px 10px" href="'+r[2]+'" target="_blank" rel="noopener noreferrer">↗</a></td></tr>';
+    });
+    return t+'</table>';
+  }
+  h+='<div class="card" style="margin-bottom:var(--space-5)"><div class="src-head"><div class="src-ico">🧭</div><div><div class="src-title">S1 · 项目全景中心</div><div class="src-sub">YYC3-APP-HUB/ · 1 文件</div></div></div>';
+  h+=tbl([['YYC3-APP-HUB.html','122 指南 · 7 类 · 24 技能 · 数据驱动 SPA',base+'/YYC3-APP-HUB/YYC3-APP-HUB.html']]);
+  h+='</div>';
+  h+='<div class="card" style="margin-bottom:var(--space-5)"><div class="src-head"><div class="src-ico">📦</div><div><div class="src-title">S2 · 六域资产底册</div><div class="src-sub">YYC3-六域资产/ · 3 文件</div></div></div>';
+  h+=tbl([
+    ['YYC3-六域资产-实况明细.md','131 仓 · 872 条六域真值底册（1.4MB）',base+'/YYC3-六域资产/YYC3-六域资产-实况明细.md'],
+    ['YYC3-六域资产-实况明细.html','HTML 孪生版（17MB · 交互视图）',base+'/YYC3-六域资产/YYC3-六域资产-实况明细.html'],
+    ['VERSION_ANCHOR.yaml','版本锚（@yyc3 包版本真值）',base+'/YYC3-六域资产/VERSION_ANCHOR.yaml']
+  ]);
+  h+='</div>';
+  h+='<div class="card" style="margin-bottom:var(--space-5)"><div class="src-head"><div class="src-ico">📚</div><div><div class="src-title">S3 · 知识库站点</div><div class="src-sub">YYC3-知识库站点/ · 3 根文件 + 29 分类目录文件（互跳结构保留）</div></div></div>';
+  h+=tbl([
+    ['YYC3-KNOWLEDGE-BASE.html','总枢纽（27 类 / 547 项目 · hash 路由 · 216KB）',base+'/YYC3-知识库站点/YYC3-KNOWLEDGE-BASE.html'],
+    ['index.html','站点入口页',base+'/YYC3-知识库站点/index.html'],
+    ['DGX-SPARK-HUB-OFFLINE.html','DGX Spark 离线 HUB（552KB）',base+'/YYC3-知识库站点/DGX-SPARK-HUB-OFFLINE.html'],
+    ['YYC3-Knowledge-Base/index.html','分类索引页',base+'/YYC3-知识库站点/YYC3-Knowledge-Base/index.html'],
+    ['YYC3-Knowledge-Base/README.md','分类目录说明',base+'/YYC3-知识库站点/YYC3-Knowledge-Base/README.md']
+  ]);
+  h+='<h2 class="sec-title" style="margin-top:var(--space-5)">27 个分类页（*-VISUAL-ARCHITECTURE.html · 逐页直达）</h2><div class="chip-bar" style="margin-bottom:0">';
+  KB_CATS.forEach(function(c){
+    h+='<a class="chip" style="text-decoration:none" href="'+base+'/YYC3-知识库站点/YYC3-Knowledge-Base/YYC3-'+c+'-VISUAL-ARCHITECTURE.html" target="_blank" rel="noopener noreferrer">'+esc(c)+'</a>';
+  });
+  h+='</div></div>';
+  h+='<div class="card" style="margin-bottom:var(--space-5)"><div class="src-head"><div class="src-ico">🖥️</div><div><div class="src-title">S5 · NAS TOS7 应用清单</div><div class="src-sub">YYC3-NAS-TOS7/ · 2 文件</div></div></div>';
+  h+=tbl([
+    ['YYC3-NAS-TOS7-系统应用清单.html','61 应用 · 335 面板 · 双视图面板',base+'/YYC3-NAS-TOS7/YYC3-NAS-TOS7-系统应用清单.html'],
+    ['YYC3-NAS-TOS7-应用中心应用清单.md','历史底稿（11-23 口径 · 287 应用）',base+'/YYC3-NAS-TOS7/YYC3-NAS-TOS7-应用中心应用清单.md']
+  ]);
+  h+='</div>';
+  h+='<div class="note"><b>不入镜</b> — S4 /Volumes/Development（整卷冻结，收情报不收形态）；工程仓库（Component-Library / AI-Agent-Archive 为代码仓）；S6 设计规范（本目录即正本）。镜像副本不适用标头标尾规范，保持与正本字节一致；RAG 入库以正本计，镜像由 G4 去重门标记 dup_of。</div>';
+  return h;
+}
+
+/* ─── 渲染：设计令牌 ─── */
+function vDesign(){
+  var h = '<h2 class="view-title">设计令牌速查</h2><p class="view-desc">本枢纽所用的全部令牌，与《设计指导文档》§二逐字一致 — 派生页面只换数据不换令牌。</p>';
+  h += '<div class="swatch-grid">';
+  TOKENS.forEach(function(t){
+    h += '<div class="swatch"><div class="sw-color" style="background:'+t.val+'"></div><div class="sw-body">'
+      + '<div class="sw-name"><code>'+esc(t.name)+'</code></div><div class="sw-val">'+t.val+'</div><div class="sw-use">'+esc(t.use)+'</div></div></div>';
+  });
+  h += '</div>';
+  h += '<h2 class="sec-title">阶梯体系（§2.4 扩展令牌）</h2><table class="tbl"><tr><th>体系</th><th>变量族</th><th>取值</th></tr>';
+  SCALES.forEach(function(s){ h += '<tr><td>'+esc(s[0])+'</td><td><code>'+esc(s[1])+'</code></td><td>'+esc(s[2])+'</td></tr>'; });
+  h += '</table>';
+  h += '<h2 class="sec-title">浅色主题覆写（§2.2）</h2><div class="info-note"><b>.light</b> 类切换 — bg <code>#f5f5f0</code> / bg2 <code>#e8e8e3</code> / bg3 <code>#ddd</code> / 阴影降为 0.08 透明度；点击右上角月亮/太阳即可实时预览（本页已实现）。</div>';
+  h += '<h2 class="sec-title">图标规范（§15）</h2><div class="info-note">统一 <code>viewBox="0 0 24 24" · stroke-width="1.75" · stroke="currentColor" · fill="none" · linecap/linejoin="round"</code>；本页 search / menu / moon / sun / external 均按此规格内联。</div>';
+  return h;
+}
+
+/* ─── 渲染：验收清单 ─── */
+function vChecklist(){
+  var h = '<h2 class="view-title">验收清单</h2><p class="view-desc">派生新页面 / 新资产接入时的门禁（MUST 必过 / SHOULD 推荐 / MAY 可选），源自《设计指导文档》§十三 与 §12.8 枢纽验收。</p>';
+  h += '<h2 class="sec-title" style="border-top:none;padding-top:0;margin-top:0;color:var(--accent-r)">MUST · 必须项</h2><ul class="check-list must">';
+  CHECKS.must.forEach(function(c){ h += '<li><span class="ck">✕→✓</span>'+esc(c)+'</li>'; });
+  h += '</ul><h2 class="sec-title" style="color:var(--accent-o)">SHOULD · 推荐项</h2><ul class="check-list">';
+  CHECKS.should.forEach(function(c){ h += '<li><span class="ck">◆</span>'+esc(c)+'</li>'; });
+  h += '</ul><h2 class="sec-title" style="color:var(--accent-c)">MAY · 可选项</h2><ul class="check-list">';
+  CHECKS.may.forEach(function(c){ h += '<li><span class="ck">◇</span>'+esc(c)+'</li>'; });
+  h += '</ul>';
+  h += '<div class="note"><b>断链治理（§12.6）</b> — file:// 协议下 fetch 受限，批量探测请用 <code>python3 -m http.server</code> 启动本地服务；本页所有 file:// 链接已按登记路径静态校验。</div>';
+  return h;
+}
+
+function tokenBadge(t){
+  if(t==='ok') return '<span class="badge e">✅ 令牌合规</span>';
+  if(t==='frozen') return '<span class="badge o">⚠️ 冻结只读</span>';
+  return '<span class="badge c">📄 纯数据</span>';
+}
+
+/* ─── 主渲染 ─── */
+var VIEWS = { overview:vOverview, sources:vSources, scaffold:vScaffold, mirror:vMirror, design:vDesign, checklist:vChecklist };
+var TITLES = { overview:'总览', sources:'资产源', scaffold:'脚手架路径', mirror:'镜像库', design:'设计令牌', checklist:'验收清单' };
+function render(){
+  var fn = VIEWS[state.view] || vOverview;
+  document.getElementById('view').innerHTML = fn();
+  document.getElementById('crumbCur').textContent = TITLES[state.view] || '总览';
+  document.querySelectorAll('.nav-item').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-view')===state.view);
+  });
+  if(state.flash){
+    var el = document.getElementById('src-'+state.flash) || document.getElementById('ov-'+state.flash);
+    if(el){ el.classList.add('flash'); el.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(function(){el.classList.remove('flash');},2600); }
+  } else { window.scrollTo(0,0); }
+  toggleSidebar(false);
+}
+
+document.getElementById('searchInput').addEventListener('input', function(e){
+  state.kw = e.target.value.trim(); state.view = 'sources';
+  if(state.kw){ location.hash = '#/search/' + encodeURIComponent(state.kw); } else { render(); }
+});
+route();
+</script>
+</body>
+</html>
