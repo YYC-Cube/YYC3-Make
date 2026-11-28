@@ -37,7 +37,8 @@ export async function POST(req: Request) {
   try {
     const spec = buildSpecFromIntent(intent)
     const result = scaffoldFromSpec(spec, roots())
-    const populate = getPopulateEngine().populate(spec, result.outDir)
+    const engine = await getPopulateEngine()
+    const populate = await engine.populate(spec, result.outDir)
     const gate = runGateLite(spec, result.outDir)
     return NextResponse.json({
       spec,
