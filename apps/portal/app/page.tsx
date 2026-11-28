@@ -10,7 +10,7 @@
 // M1-Stage1 门户：chat 输入 → /api/generate（①意图②SPEC③骨架）→
 // 展示 SPEC 卡与产物路径。④填充/⑥预览留 Stage2。
 import * as UI from "@yyc3/ui"
-import { PIPELINE_STAGES } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全（无 node:fs）
+import { PIPELINE_STAGES, INDUSTRY_TEMPLATE_MAP } from "@yyc3-make/pipeline/core" // core 子入口：浏览器安全
 import { useState } from "react"
 
 const {
@@ -19,7 +19,7 @@ const {
 } = UI
 
 interface GenResponse {
-  spec?: { projectName: string; industry: string; template: string; pages: string[]; bom: Record<string, string> }
+  spec?: { projectName: string; industry: string; template: string; pages: string[]; bom: Record<string, string>; theme?: string }
   result?: { outDir: string; filesCopied: number; specPath: string }
   populate?: { file: string; engine: string }
   gate?: { verdict: string; checksRun: number; issues: Array<{ level: string; rule: string; message: string }> }
@@ -85,6 +85,19 @@ export default function HomePage() {
     } finally {
       setDeploying(false)
     }
+  }
+
+  // T7 规格卡：编辑后重新生成
+  const [editIndustry, setEditIndustry] = useState<string>("")
+  const [editName, setEditName] = useState<string>("")
+
+  async function regenerateWithSpec() {
+    if (!data?.spec) return
+    const name = editName.trim() || data.spec.projectName
+    const industry = editIndustry || data.spec.industry
+    const intent = `做一个${industry}「${name}」`
+    setIntent(intent)
+    await generate()
   }
 
   async function exportTo(target: "github" | "local") {
@@ -205,12 +218,43 @@ export default function HomePage() {
             <Separator />
             <Tabs defaultValue="gate">
               <TabsList>
+                <TabsTrigger value="spec">规格卡</TabsTrigger>
                 <TabsTrigger value="gate">门禁{data.gate ? ` · ${data.gate.verdict}` : ""}</TabsTrigger>
                 <TabsTrigger value="bom">BOM</TabsTrigger>
                 <TabsTrigger value="preview">预览</TabsTrigger>
                 <TabsTrigger value="export">导出</TabsTrigger>
                 <TabsTrigger value="stages">管线</TabsTrigger>
               </TabsList>
+              <TabsContent value="spec" className="space-y-3 pt-2">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label>行业</Label>
+                    <select
+                      className="w-full rounded-md border border-white/10 bg-zinc-900 px-3 py-1.5 text-sm"
+                      value={editIndustry || data.spec.industry}
+                      onChange={(e) => setEditIndustry(e.target.value)}
+                    >
+                      {Object.keys(INDUSTRY_TEMPLATE_MAP).map((ind) => (
+                        <option key={ind} value={ind}>{ind}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label>项目名</Label>
+                    <Input value={editName || data.spec.projectName} onChange={(e) => setEditName(e.target.value)} className="font-mono" />
+                  </div>
+                </div>
+                <div className="text-xs opacity-50">
+                  模板：{INDUSTRY_TEMPLATE_MAP[(editIndustry || data.spec.industry) as keyof typeof INDUSTRY_TEMPLATE_MAP]} ｜ 主题：{data.spec.theme}
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="opacity-50">页面：</span>
+                  {data.spec.pages.map((p) => <Badge key={p} variant="secondary">{p}</Badge>)}
+                </div>
+                <Button size="sm" onClick={regenerateWithSpec} disabled={loading}>
+                  按此规格重新生成
+                </Button>
+              </TabsContent>
               <TabsContent value="gate" className="space-y-2 pt-2">
                 {data.gate && (
                   <>
