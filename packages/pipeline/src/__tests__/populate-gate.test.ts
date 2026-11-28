@@ -25,12 +25,12 @@ afterEach(() => {
 })
 
 describe("populate（④确定性引擎）", () => {
-  it("20 行业全覆盖：文案表无缺漏，生成页含 use client + ui import + 行业标题", () => {
+  it("20 行业全覆盖：文案表无缺漏，生成页含 use client + ui import + 行业标题", async () => {
     const root = fixtureRoot(); tmps.push(root)
     const out = mkdtempSync(join(tmpdir(), "s2-out-")); tmps.push(out)
     const spec = buildSpecFromIntent("AI 助手「pop-test」")
     const r1 = scaffoldFromSpec(spec, { blueprintsRoot: root, outRoot: out })
-    const pr = deterministicEngine.populate(spec, r1.outDir)
+    const pr = await deterministicEngine.populate(spec, r1.outDir)
     const page = readFileSync(pr.file, "utf8")
     expect(page.startsWith('"use client"')).toBe(true)
     expect(page).toContain('from "@yyc3/ui"')
@@ -38,9 +38,11 @@ describe("populate（④确定性引擎）", () => {
     expect(pr.engine).toBe("deterministic")
   })
 
-  it("getPopulateEngine：无 env 走确定性；设 MAKE_LLM_PROVIDER 即抛未实现（插槽纪律）", () => {
-    expect(getPopulateEngine().name).toBe("deterministic")
-    expect(() => getPopulateEngine({ MAKE_LLM_PROVIDER: "glm" } as NodeJS.ProcessEnv)).toThrow(/M1-Stage3/)
+  it("getPopulateEngine：无 env 走确定性；有 LLM 配置走 llm", async () => {
+    const det = await getPopulateEngine()
+    expect(det.name).toBe("deterministic")
+    const llm = await getPopulateEngine({ MAKE_LLM_PROVIDER: "glm", MAKE_LLM_API_KEY: "k" } as NodeJS.ProcessEnv)
+    expect(llm.name).toBe("llm")
   })
 })
 

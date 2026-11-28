@@ -9,10 +9,10 @@ import type { Spec } from "./spec"
 // ============================================================
 // Copyright (c) 2026 YanYuCloudCube™（YYC³）| admin@0379.email
 // ============================================================
-// 阶段④ 组件填充（M1-Stage2 确定性引擎）：
-// - 现实现：按行业文案表生成消费 @yyc3/ui 的行业样板页（与"一横"同款结构血统）
-// - LLM 插槽：PopulateEngine 接口——接入 GLM/自研 Family-Coder-3 时实现同接口即可
-//   （env MAKE_LLM_PROVIDER 存在时由 route 层选择引擎；本包不读密钥不外呼）
+// 阶段④ 组件填充（M1-Stage2 确定性引擎 / M2-S3 LLM 引擎）：
+// - 确定性：按行业文案表生成消费 @yyc3/ui 的行业样板页（与"一横"同款结构血统）
+// - LLM：llmEngine.ts 实现同接口（MAKE_LLM_PROVIDER + MAKE_LLM_API_KEY env 激活）
+// - 密钥由宿主 env 提供，本包不落盘；LLM 失败自动降级确定性
 
 export interface PopulateResult {
   file: string
@@ -21,7 +21,7 @@ export interface PopulateResult {
 
 export interface PopulateEngine {
   readonly name: "deterministic" | "llm"
-  populate(spec: Spec, outDir: string): PopulateResult
+  populate(spec: Spec, outDir: string): PopulateResult | Promise<PopulateResult>
 }
 
 /** 行业文案表（20 行业——统一分类法；标题/副题/三条数据卡） */
@@ -108,11 +108,11 @@ export default function HomePage() {
   },
 }
 
-/** 工厂：按 env 选择引擎（无 LLM 配置时确定性；密钥由宿主 env 提供，本包不落盘） */
-export function getPopulateEngine(env: NodeJS.ProcessEnv = process.env): PopulateEngine {
-  if (env.MAKE_LLM_PROVIDER) {
-    // M1-Stage3 插槽：实现 llmEngine 后在此返回
-    throw new Error("LLM 填充引擎未实现（M1-Stage3）；请移除 MAKE_LLM_PROVIDER 或等待接入")
+/** 工厂：按 env 选择引擎（LLM 配置齐备时用 llmEngine，否则确定性；密钥 env 不落盘） */
+export async function getPopulateEngine(env: NodeJS.ProcessEnv = process.env): Promise<PopulateEngine> {
+  if (env.MAKE_LLM_PROVIDER && env.MAKE_LLM_API_KEY) {
+    const { createLlmEngine } = await import("./llmEngine")
+    return createLlmEngine({ provider: env.MAKE_LLM_PROVIDER, apiKey: env.MAKE_LLM_API_KEY, baseUrl: env.MAKE_LLM_BASE_URL, model: env.MAKE_LLM_MODEL })
   }
   return deterministicEngine
 }

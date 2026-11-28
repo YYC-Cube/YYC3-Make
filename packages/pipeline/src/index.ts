@@ -34,3 +34,8 @@ export {
 export type { DeployPlan } from "./deploy"
 export { deployToNas, retireFromNas, nasOccupiedPorts } from "./deployNas"
 export type { DeployNasOptions, DeployNasResult } from "./deployNas"
+export {
+  llmEngine, llmConfigFromEnv, createLlmEngine,
+  buildSystemPrompt, buildUserPrompt, validateLlmOutput, VERIFIED_UI_EXPORTS,
+} from "./llmEngine"
+export type { LlmConfig } from "./llmEngine"
