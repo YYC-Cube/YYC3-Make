@@ -43,6 +43,11 @@ describe("exportProject（⑦）", () => {
     // M2-S1：部署 DNA 注入
     expect(existsSync(join(r.targetDir, ".github", "workflows", "release.yml"))).toBe(true)
     expect(readFileSync(join(r.targetDir, ".github", "workflows", "release.yml"), "utf8")).toContain("ghcr.io")
+    // M2-S5：五件套补全
+    for (const f of ["LICENSE", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"]) {
+      expect(existsSync(join(r.targetDir, f))).toBe(true)
+    }
+    expect(readFileSync(join(r.targetDir, "CHANGELOG.md"), "utf8")).toContain("1.0.0")
   })
 
   it("gate 阻断：坏产物（缺 use client + sk- 凭据）→ 抛导出阻断", async () => {
