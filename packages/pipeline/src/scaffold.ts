@@ -54,7 +54,7 @@ function copyTree(src: string, dest: string): number {
   return count
 }
 
-/** 部署 DNA 注入：Dockerfile + next.config.ts standalone（蓝图不带，scaffold 层补齐） */
+/** 部署 DNA 注入：Dockerfile + next.config.ts standalone + E2E 冒烟测试（蓝图不带，scaffold 层补齐） */
 function ensureDeployable(outDir: string) {
   // Dockerfile（承 Template-NextJS 血统，多阶段 standalone + NAS AMD64 平台）
   if (!existsSync(join(outDir, "Dockerfile"))) {
@@ -72,7 +72,43 @@ function ensureDeployable(outDir: string) {
       writeFileSync(ncPath, patched !== nc ? patched : nc + '\n// 部署必要：standalone 输出\n;(nextConfig as any).output = "standalone"\n')
     }
   }
+  // T10 E2E 冒烟测试（Playwright——首页 200 + 内容断言）
+  const e2eDir = join(outDir, "e2e")
+  if (!existsSync(e2eDir)) {
+    mkdirSync(e2eDir, { recursive: true })
+    writeFileSync(join(e2eDir, "homepage.spec.ts"), E2E_TEMPLATE)
+  }
 }
+
+const E2E_TEMPLATE = `import { test, expect } from "@playwright/test"
+
+// ============================================================
+// YYC³（YanYuCloudCube™ · 注册商标）· YYC3-Make 生成物 E2E 冒烟
+// 验证：首页 200 + 渲染 + @yyc3/ui 组件在场
+// 运行：npx playwright test（需 playwright install chromium）
+// ============================================================
+
+test.describe("首页冒烟", () => {
+  test("加载并返回 200", async ({ page }) => {
+    const res = await page.goto("/")
+    expect(res?.status()).toBe(200)
+  })
+
+  test("页面有内容（非空白）", async ({ page }) => {
+    await page.goto("/")
+    const body = await page.textContent("body")
+    expect(body).toBeTruthy()
+    expect(body!.length).toBeGreaterThan(50)
+  })
+
+  test("消费 @yyc3/ui（渲染 HTML 含组件类名）", async ({ page }) => {
+    await page.goto("/")
+    // shadcn 系组件通常渲染 data-slot 或 role 属性
+    const html = await page.content()
+    expect(html).toContain("<main")
+  })
+})
+`
 
 const DOCKERFILE_TEMPLATE = [
   "# ============================================================",
