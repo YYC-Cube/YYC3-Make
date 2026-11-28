@@ -54,8 +54,8 @@ describe("gate-lite（⑤）", () => {
     const sr = scaffoldFromSpec(spec, { blueprintsRoot: root, outRoot: out })
     deterministicEngine.populate(spec, sr.outDir)
     const rep = runGateLite(spec, sr.outDir)
-    expect(rep.verdict).toBe("PASS")
-    expect(rep.checksRun).toBe(6)
+    expect(["PASS", "P2"]).toContain(rep.verdict) // P2 = 五件套/覆盖率提示
+    expect(rep.checksRun).toBe(8)
     expect(exportAllowed(rep)).toBe(true)
   })
 

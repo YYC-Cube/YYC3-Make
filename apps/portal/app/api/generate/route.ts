@@ -35,17 +35,39 @@ export async function POST(req: Request) {
   }
 
   try {
+    const t0 = Date.now() // T3 北极星埋点
     const spec = buildSpecFromIntent(intent)
+    const t1 = Date.now()
     const result = scaffoldFromSpec(spec, roots())
+    const t2 = Date.now()
     const engine = await getPopulateEngine()
     const populate = await engine.populate(spec, result.outDir)
+    const t3 = Date.now()
     const gate = runGateLite(spec, result.outDir)
+    const t4 = Date.now()
+
+    // T5 BOM 审计（合规率 = 锚定形态依赖数 / 总依赖数）
+    const bomEntries = Object.entries(spec.bom)
+    const compliant = bomEntries.filter(([, v]) => /^\^?\d/.test(v)).length
+    const bomAudit = {
+      total: bomEntries.length,
+      compliant,
+      rate: bomEntries.length > 0 ? Math.round((compliant / bomEntries.length) * 100) : 0,
+      violations: bomEntries.filter(([, v]) => !/^\^?\d/.test(v)).map(([k, v]) => `${k}@${v}`),
+    }
+
+    // T3 耗时日志（北极星 #1 数据源）
+    const timing = { intent: t1 - t0, scaffold: t2 - t1, populate: t3 - t2, gate: t4 - t3, total: t4 - t0 }
+    console.log(`[make:metrics] project=${spec.projectName} timing=${JSON.stringify(timing)} bomRate=${bomAudit.rate}% gate=${gate.verdict}`)
+
     return NextResponse.json({
       spec,
       result,
       populate,
       gate,
       exportAllowed: exportAllowed(gate),
+      bomAudit,
+      timing,
       preview: { mode: "metadata", devCommand: `cd ${result.outDir} && npm install && npm run dev` },
     })
   } catch (e) {

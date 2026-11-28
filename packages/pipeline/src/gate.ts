@@ -98,6 +98,20 @@ export function runGateLite(spec: Spec, outDir: string): GateReport {
     }
   }
 
+  // 检查 7（T6 五件套校验，P2——exporter 层注入，生成期仅提示）
+  for (const doc of ["LICENSE", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "README.md"]) {
+    if (!existsSync(join(outDir, doc))) {
+      issues.push({ level: "P2", rule: "fivefold", message: `五件套缺 ${doc}（exporter 层将自动补齐）` })
+    }
+  }
+
+  // 检查 8（T2 覆盖率就绪检查，P2——生成期提示补测试；CI 阶段执行 >85% 硬阈值）
+  const vitestConfig = ["vitest.config.ts", "vitest.config.mts", "vitest.config.js"].some((f) => existsSync(join(outDir, f)))
+  const hasTests = collectSourceFiles(outDir).some((f) => f.includes("__tests__") || f.endsWith(".test.ts") || f.endsWith(".spec.ts"))
+  if (!vitestConfig || !hasTests) {
+    issues.push({ level: "P2", rule: "coverage-ready", message: `测试配置/文件未就绪（CI 阶段将执行 >85% 硬阈值——vitest: ${vitestConfig}, tests: ${hasTests}）` })
+  }
+
   const worst = issues.some((i) => i.level === "P0")
     ? "P0"
     : issues.some((i) => i.level === "P1")
@@ -105,7 +119,7 @@ export function runGateLite(spec: Spec, outDir: string): GateReport {
       : issues.some((i) => i.level === "P2")
         ? "P2"
         : "PASS"
-  return { verdict: worst, issues, checksRun: 6 }
+  return { verdict: worst, issues, checksRun: 8 }
 }
 
 /** 导出判级（承 stages.gatesExport 语义，供⑦使用） */
